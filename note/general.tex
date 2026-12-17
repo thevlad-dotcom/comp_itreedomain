@@ -1,0 +1,427 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,stmaryrd,xcolor}
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\sem}[1]{\llbracket #1\rrbracket}
+\newcommand{\get}{\mathsf{get}}
+\newcommand{\Put}{\mathsf{put}}
+\newcommand{\Flip}{\mathsf{Flip}}
+\newcommand{\ret}{\mathsf{ret}}
+\newcommand{\Do}{\mathsf{do}}
+\newcommand{\lub}{\mathrm{lub}}
+\newcommand{\pl}[1]{\mathbin{+_{#1}}}
+\newcommand{\chg}[1]{{\color{blue}#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\title{Completeness for a combination of two effects\\[2pt]
+\large Statement and proof outline}
+\author{}
+\date{17 December 2026}
+\begin{document}
+\maketitle
+
+\section{Setting}
+
+\paragraph{Trees.}
+A signature $F$ gives, for each set $Y$, the set $F\,Y$ of operations with a
+result in $Y$. $T_F X$ is the set of interaction trees over $F$ with values
+in $X$ (the report, Definition~8), ordered by $\sqsubseteq$, with least
+element $\bot$, $\ret$ and $\mathsf{bind}$. We fix two signatures $F_1$ and
+$F_2$, the operations of the effects $E_1$ and $E_2$, and write
+$TX=T_{F_1+F_2}X$. The injections $\iota_1:T_{F_1}X\to TX$ and
+$\iota_2:T_{F_2}X\to TX$ are continuous, preserve $\bot$, $\ret$ and
+$\mathsf{bind}$, and map each operation to itself.
+
+\paragraph{Axioms.}
+Each effect $E_i$ comes with a set $\mathit{Ax}_i$ of axioms. {An axiom
+has a set of premises, possibly empty or infinite, and a conclusion. Each
+premise and the conclusion is a pair of trees $l,r\in T_{F_i}V$, written
+$l\lesssim r$, over a set $V$ of variables. An instance of the axiom in a
+signature $G$ containing $F_i$, with injection $\iota:T_{F_i}\to T_G$, is
+given by a set $X$ and a substitution $\sigma:V\to T_GX$: each pair
+$l\lesssim r$ becomes the inequation
+\[
+(\Do\ v\leftarrow\iota\,l;\ \sigma\,v)\;\lesssim\;(\Do\ v\leftarrow\iota\,r;\ \sigma\,v).
+\]
+So variables occur only at the leaves. An equation $l\approx r$ stands for
+the two axioms $l\lesssim r$ and $r\lesssim l$, without premises.
+Examples: (B2), $x\pl p x\approx x$, has $V=\{x\}$,
+$l=(\Do\ b\leftarrow\Flip\,p;\ \ret\,x)$ and $r=\ret\,x$; (S4) has
+$V=S\times S$, $l=(\Do\ s\leftarrow\get;\ \Do\ t\leftarrow\get;\
+\ret\,(s,t))$, $r=(\Do\ s\leftarrow\get;\ \ret\,(s,s))$, and $\sigma(s,t)=f\,s\,t$;
+(Cont) has $V=\{x,m\}$, the premises
+$(\Do\ b\leftarrow\Flip\,r;\ \mathsf{if}\ b\ \mathsf{then}\ \ret\,x\
+\mathsf{else}\ \bot)\lesssim\ret\,m$ for all $r<1$, and the conclusion
+$\ret\,x\lesssim\ret\,m$. This is the representation of the report's Rocq
+development, where the axioms of each effect are a relation between its own
+trees, carried to the combined trees by the injections; premises are new.}
+Axioms are not to be confused with the congruence rules (Pre), (Bind),
+(Lub) and (Bot) below, which are the same for all effects.
+
+\begin{definition}
+A \emph{precongruence} on the trees over a signature $G$ is a family of
+relations ${\lesssim}\subseteq T_GX\times T_GX$, for all sets $X$, that is
+reflexive and transitive {(Pre)} and closed under (Bind), (Lub) and (Bot) of [N], Definition~1.
+{These are the congruence rules.}
+\begin{itemize}
+\item $\lesssim_2$ is the least precongruence on the trees over $F_2$ closed
+  under the instances of {$\mathit{Ax}_2$} in $F_2$.
+\item $\lesssim$ is the least precongruence on the trees over $F_1+F_2$
+  closed under the instances of {$\mathit{Ax}_1$ and of $\mathit{Ax}_2$}
+  in $F_1+F_2$, and under {the instances of a set $\mathit{Ax}_{12}$ of
+  axioms relating $E_1$ and $E_2$, {whose trees are over $F_1+F_2$}. For the \emph{tensor} of $E_1$ and $E_2$,
+  $\mathit{Ax}_{12}$ consists of}
+  the \emph{commuting equations}: for all operations $o_1\in F_1\,A$ and
+  $o_2\in F_2\,B$,
+  \[
+  \Do\ a\leftarrow o_1;\ \Do\ b\leftarrow o_2;\ \ret\,(a,b)
+  \;\approx\;
+  \Do\ b\leftarrow o_2;\ \Do\ a\leftarrow o_1;\ \ret\,(a,b).
+  \]
+  {For the \emph{sum} of $E_1$ and $E_2$, $\mathit{Ax}_{12}$ is empty.}
+\end{itemize}
+$m\equiv m'$ means $m\lesssim m'$ and $m'\lesssim m$.
+\end{definition}
+
+\paragraph{Models.}
+$M_2$ is a monad whose sets $M_2X$ are CPOs, with a continuous
+$\mathsf{bind}$ {that is strict: $\mathsf{bind}\,\bot\,f=\bot$}, and $\sem{-}_2:T_{F_2}X\to M_2X$ is the denotation defined
+from an interpretation of the operations of $F_2$ (the report, Section~5.3).
+{The denotation of the trees over $F_1+F_2$ is a monad morphism
+$\sem{-}$, continuous and strict, from $T$ to a monad of the same kind as
+$M_2$. The proof of the Theorem uses this monad only through (S) and (C).
+In Sections~5 and~6, it is $T_1M_2$, where} $E_1$ is given by a monad transformer $T_1$: for each such monad $M$, a
+monad $T_1M$, a monad morphism $\mathsf{lift}:M\to T_1M$, and an
+interpretation of the operations of $F_1$ in $T_1M$. The denotation
+$\sem{-}:TX\to T_1M_2X$ interprets the operations of $F_1$ by $T_1$, and
+those of $F_2$ by $\mathsf{lift}$ applied to their interpretation in $M_2$.
+
+\section{Statement}
+
+\paragraph{Hypotheses.}
+\begin{description}
+\item[(S)] $\lesssim$ is sound: $m\lesssim m'$ implies $\sem m\le\sem{m'}$.
+\item[(A)] $E_2$ is complete: for all $X$ and $u,u'\in T_{F_2}X$,
+  $\sem u_2\le\sem{u'}_2$ implies $u\lesssim_2u'$.
+\item[(B)] Normal form: there are a set $C$, a tree $p\in T_{F_1}C$, and,
+  for each set $X$, a set $LX$ and a map $\ell:LX\to T_{F_1}X$, such that
+  every $m\in TX$ satisfies $m\equiv N(u)$ for a family $u=(u_c)_{c\in C}$
+  of trees $u_c\in T_{F_2}(LX)$, where
+  \[
+  N(u)\;=\;\Do\ c\leftarrow\iota_1\,p;\ \Do\ a\leftarrow\iota_2\,u_c;\
+  \iota_1(\ell\,a).
+  \]
+  So $E_1$ is on top ($p$), only $E_2$ is in the middle ($u_c$), and $E_1$
+  is at the leaves ($\ell$).
+\item[(C)] For all families $u,u'$:
+  $\sem{N(u)}\le\sem{N(u')}$ implies $\sem{u_c}_2\le\sem{u'_c}_2$ for every
+  $c\in C$.
+\end{description}
+
+\begin{theorem}
+Under (S), (A), (B) and (C), for every set $X$ and all $m,m'\in TX$:
+$m\lesssim m'$ if and only if $\sem m\le\sem{m'}$.
+\end{theorem}
+
+No hypothesis asks {$\mathit{Ax}_1$} to be complete for $E_1$ alone: (B) and (C) take
+its place.
+{Let $E_2$ have no operations: its trees
+are $\bot$ and $\ret\,x$, $M_2X$ is $X$ with a least element added, and
+(A) holds trivially. If ({S}), (B) and (C) hold for this $E_2$, the
+Theorem says that $\mathit{Ax}_1$ is complete for $E_1$ alone, {for the
+denotation $\sem-$}.}
+
+\section{Proof outline}
+
+\begin{lemma}\label{lem:inj}
+If $u\lesssim_2u'$ then $\iota_2\,u\lesssim\iota_2\,u'$.
+\end{lemma}
+\begin{proof}
+By induction on the derivation of $u\lesssim_2u'$. An instance of an
+axiom of $\mathit{Ax}_2$ in $F_2${, for $\sigma$, is mapped by $\iota_2$ to
+its instance in $F_1+F_2$ for $\iota_2\circ\sigma$, because $\iota_2$
+preserves $\mathsf{bind}$:
+$\iota_2(\Do\ v\leftarrow l;\ \sigma\,v)=(\Do\ v\leftarrow\iota_2\,l;\
+\iota_2(\sigma\,v))$.} (Pre), (Bind) and (Bot): $\iota_2$ preserves $\mathsf{bind}$
+and $\bot$. (Lub): $\iota_2$ is continuous, so it maps a directed set to a
+directed set and its lub to the lub.
+\end{proof}
+
+\paragraph{Proof of the Theorem.}
+($\Rightarrow$) is (S).
+($\Leftarrow$): assume $\sem m\le\sem{m'}$. By (B), $m\equiv N(u)$ and
+$m'\equiv N(u')$. By (S), $\sem{N(u)}=\sem m\le\sem{m'}=\sem{N(u')}$. By
+(C), $\sem{u_c}_2\le\sem{u'_c}_2$ for every $c$. By (A),
+$u_c\lesssim_2u'_c$, and by Lemma~\ref{lem:inj},
+$\iota_2\,u_c\lesssim\iota_2\,u'_c$. By (Bind) twice, $N(u)\lesssim N(u')$.
+Hence $m\lesssim m'$.
+
+{
+\section{Probability alone}
+
+$E_P$ has the operations $\Flip\,p$, for $p\in[0,1]$, with a result in
+$\mathbb{B}$; $x\pl p y=\Do\ b\leftarrow\Flip\,p;\ \mathsf{if}\ b\
+\mathsf{then}\ x\ \mathsf{else}\ y$. Its axioms are (B1), (B2), (SC), (SA)
+and (Cont) of [N]. The model is the probability monad of the report:
+$M_PX=\bigl[[X\to[0,1]]\to[0,1]\bigr]$, ordered pointwise. For $a\in X$,
+let $1_a$ be $1$ at $a$ and $0$ elsewhere, and $P_u(a)=\sem u\,1_a$.
+
+\begin{theorem}
+For every set $X$ and all $u,u'\in T_{E_P}X$: if $\sem u\le\sem{u'}$
+then $u\lesssim_P u'$.
+\end{theorem}
+
+\begin{proof}
+A tree of finite depth is a finite tree of $\pl p$ over the leaves $\bot$
+and $\ret\,x$: these are the simple trees, with $\ret\,x$ in place of
+$\Put\,t;\ \ret\,x$ in [N]. Lemmas~4 and~5 of [N] hold for them, with the
+same proofs and $a\in X$ in place of $a\in X\times S$: if $P_v=P_{v'}$ then
+$v\equiv v'$, and if $P_v\le P_{v'}$ then $v\lesssim v'$.
+Assume $\sem u\le\sem{u'}$. Let $u_n$ and $u'_j$ be the truncations. By
+(Lub), it suffices that $u_n\lesssim u'$ for every $n$; by (Cont), that
+$u_n\pl r\bot\lesssim u'$ for every $r<1$. Only finitely many $a$ have
+$P_{u_n}(a)>0$, and for each of them
+$r\,P_{u_n}(a)<P_{u_n}(a)\le P_u(a)\le P_{u'}(a)=\sup_jP_{u'_j}(a)$, by
+monotonicity, the assumption and continuity; $P_{u'_j}(a)$ increases with
+$j$. So there is $j$ with $r\,P_{u_n}(a)\le P_{u'_j}(a)$ for all $a$.
+Lemma~5 of [N] gives $u_n\pl r\bot\lesssim u'_j$, and Lemma~1 of [N] gives
+$u'_j\lesssim u'$.
+\end{proof}
+This is the proof of [N] without Lemmas~2 and~3: there is no state to
+remove.
+
+\section{State over any $E_2$}
+
+$E_1$ is State: the operations $\get$, with a result in $S$, and $\Put\,s$,
+for $s\in S$, with a result in $1$; the axioms (S1)--(S5) of [N];
+$T_1M\,X=S\to M(X\times S)$, with $\get$ and $\Put$ as in the report and
+$\mathsf{lift}\,f\,s=\Do\ x\leftarrow f;\ \ret\,(x,s)$. The combination is
+the tensor: $\mathit{Ax}_{12}$ consists of the commuting equations of
+$\get$ and of $\Put\,s$ with the operations of $E_2$. $E_2$ is arbitrary.
+For $s\in S$, $\mathit{run}_s:TX\to T_{F_2}(X\times S)$ runs a tree from
+state $s$: it answers each $\get$ with the current state, updates it at
+each $\Put$, keeps the operations of $F_2$, and returns $\ret\,(x,t)$ at a
+leaf $\ret\,x$ reached in state $t$. It is defined as a fold, and is
+continuous.
+
+\paragraph{(B).} $C=S$, $p=\get$, $LX=X\times S$,
+$\ell(x,t)=\Put\,t;\ \ret\,x$, and $u_s=\mathit{run}_s\,m$.
+\begin{itemize}
+\item $m\equiv(\Do\ s\leftarrow\get;\ \Put\,s;\ m)$, by (S3), (Bind) and
+  the monad laws (Lemma~2 of [N]).
+\item $\Put\,s;\ m\equiv\Do\ a\leftarrow\iota_2(\mathit{run}_s\,m);\
+  \ell\,a$. For $m$ of finite depth, by induction on the depth, according
+  to the root of $m$: $\bot$, by (S5); $\ret\,x$, by definition;
+  $\get$, by (S2); $\Put\,t$, by (S1); an operation $o_2$ of $F_2$, by its
+  commuting equation with $\Put\,s$, (Bind) and the monad laws, which give
+  $\Put\,s;\ o_2(k)\equiv o_2(\lambda b.\ \Put\,s;\ k\,b)$. This is
+  Lemma~3 of [N]. For all $m$: both sides are continuous in $m$; with
+  $m=\lub_nm_n$ (truncations), (Lub) and Lemma~1 of [N] give each
+  direction from the finite case.
+\end{itemize}
+Only the commuting equations of $\Put$ are used; those of $\get$ are not.
+
+\paragraph{(C).} $\sem{\iota_2u}=\mathsf{lift}\,\sem u_2$, so
+$\sem{N(u)}\,s=\Do\ (x,t)\leftarrow\sem{u_s}_2;\ \ret\,(x,t)=\sem{u_s}_2$.
+The order of $T_1M_2X$ is pointwise in $s$, which gives (C).
+
+\paragraph{(S).} {The congruence rules are sound because $\sem-$
+is a continuous monad morphism (the report), which uses the strictness of
+the $\mathsf{bind}$ of $M_2$.} (S1)--(S5) and the commuting equations are sound in
+$T_1M$ for every $M$, by the monad laws. For the axioms of $E_2${:
+the state transformer interprets an instance at each state $s$ by the
+$\mathsf{bind}$ of $M_2$,
+\[
+\sem{\Do\ v\leftarrow\iota_2\,l;\ \sigma\,v}\,s\;=\;
+\Do\ v\leftarrow\sem l_2;\ \sem{\sigma\,v}\,s ,
+\]
+so (S) holds when each axiom of $E_2$ is sound in $M_2$ for every
+substitution: for every set $Y$ and $g:V\to M_2Y$, if
+$(\Do\ v\leftarrow\sem{l_j}_2;\ g\,v)\le(\Do\ v\leftarrow\sem{r_j}_2;\ g\,v)$
+for every premise $l_j\lesssim r_j$, then the same holds for the
+conclusion. The axioms of Probability are sound in this sense
+([N], Section~4).}
+
+\paragraph{Corollaries.}
+State $+$ Probability, with (A) from Section~4: this is the Theorem of [N].
+State alone: take for $E_2$ the effect without operations.
+{Both are proved in Rocq. For State alone, Rocq takes for $M_2$ the
+trees of the effect without operations, $\bot$ and $\ret\,x$, with the
+identity as $\sem-_2$; (A) is then Lemma~1 of [N].}
+
+\section{Scope}
+
+Sketches, not checked in detail, except \chg{where an item says that it
+is proved in Rocq}. Each effect is first-order.
+
+\paragraph{$E_1$, run away.} In each case, (B) for infinite trees follows
+from the finite case as for State, and (S) holds for the
+axioms of $E_2$ for the same reason{: the transformers below also
+interpret an instance by the $\mathsf{bind}$ of $M_2$}.
+\begin{itemize}
+\item \emph{Reader}: $\mathsf{ask}$, with a result in $R$;
+  $T_1M\,X=R\to MX$. Axioms: $\Do\ r\leftarrow\mathsf{ask};\ \Do\
+  r'\leftarrow\mathsf{ask};\ f\,r\,r'\approx\Do\ r\leftarrow\mathsf{ask};\
+  f\,r\,r$ and $\Do\ r\leftarrow\mathsf{ask};\ m\approx m$; tensor.
+  (B): $C=R$, $p=\mathsf{ask}$, $LX=X$, $\ell\,x=\ret\,x$; every $\mathsf{ask}$
+  is moved to the top by the commuting equations, using the second axiom
+  in the branches without $\mathsf{ask}$, and merged by the first.
+  (C): $\sem{N(u)}\,r=\sem{u_r}_2$. \chg{Proved in Rocq for every
+  $E_2$. In (B), $u_r$ is $m$ with each $\mathsf{ask}$ answered by $r$.}
+\item \emph{Writer}, for a monoid $(W,\cdot,1)$: $\mathsf{tell}\,w$, with a
+  result in $1$; $T_1M\,X=M(X\times W)$. Axioms: $\mathsf{tell}\,w;\
+  \mathsf{tell}\,w'\approx\mathsf{tell}\,(w\cdot w')$,
+  $\mathsf{tell}\,1\approx\ret\,*$, $\mathsf{tell}\,w;\ \bot\approx\bot$;
+  tensor. (B): $C=1$, $p=\ret\,*$, $LX=X\times W$,
+  $\ell(x,w)=\mathsf{tell}\,w;\ \ret\,x$; every $\mathsf{tell}$ is moved
+  to the leaves by the commuting equations and merged by the first axiom.
+  (C): $\sem{N(u)}=\sem u_2$. This covers output and cost counters.
+  \chg{Proved in Rocq for every $E_2$ and every monoid. In (B), $u_*$ is
+  $m$ with each $\mathsf{tell}$ removed and each leaf $\ret\,x$ replaced
+  by $\ret(x,w)$, where $w$ is the product of the outputs on the path to
+  the leaf.}
+\item \emph{Exceptions}: $\mathsf{raise}\,e$, for $e\in\mathit{Exc}$, with
+  a result in the empty set; $T_1M\,X=M(X+\mathit{Exc})$; no axioms; sum:
+  $\mathit{Ax}_{12}$ is empty. (B): $C=1$, $p=\ret\,*$,
+  $LX=X+\mathit{Exc}$, $\ell(\mathit{inl}\,x)=\ret\,x$,
+  $\ell(\mathit{inr}\,e)=\mathsf{raise}\,e$; every tree is already of this
+  form. (C): $\sem{N(u)}=\sem u_2$. The tensor would add
+  $o_2;\ \mathsf{raise}\,e\approx\mathsf{raise}\,e$, unsound when $o_2$ is,
+  for example, $\Put\,s$. {Proved in Rocq for every $E_2$. In (B),
+  $u_*$ is $m$ with each $\mathsf{raise}\,e$ replaced by
+  $\ret(\mathit{inr}\,e)$ and each leaf $\ret\,x$ by
+  $\ret(\mathit{inl}\,x)$, and $N(u)=m$ as trees.}
+\end{itemize}
+
+\paragraph{$E_2$, kept.}
+\begin{itemize}
+\item \emph{The effect without operations}: trees $\bot$ and $\ret\,x$;
+  $M_2X$ is $X$ with a least element added; (A) by (Bot) and (Pre).
+  \chg{Proved in Rocq.}
+\item \emph{Free effects}, such as interactive input and output: no axioms;
+  $M_2X=T_{F_2}X$ and $\sem-_2$ is the identity; (A) is Lemma~1 of [N].
+  \chg{Proved in Rocq.}
+\item \emph{Probability}: Section~4.
+\item \emph{Nondeterminism}, binary choice \chg{$m\oplus m'$, with the
+  Hoare powerdomain. $M_2X$ is the set of subsets of $X$, ordered by
+  inclusion; this is the Hoare powerdomain of the flat domain on $X$.
+  The choice $\oplus$ is the union. Axioms: $m\oplus m\approx m$,
+  $m\oplus m'\approx m'\oplus m$,
+  $(m_1\oplus m_2)\oplus m_3\approx m_1\oplus(m_2\oplus m_3)$ and
+  $m\lesssim m\oplus m'$. Proved in Rocq. A finite tree is equivalent to
+  the choice among the list of its results, and to $\bot$ when there is
+  none. Let $\sem u_2\subseteq\sem{u'}_2$, and let $t$ be a truncation
+  of $u$. The finitely many results of $t$ are results of one truncation
+  $t'$ of $u'$, so $t\lesssim t'$, and $t'\lesssim u'$ by Lemma~1 of [N].
+  By (Lub), $u\lesssim u'$: compactness replaces (Cont) and step~4. With the Smyth or Plotkin
+  powerdomain: expected, not done.}
+\item Any combination already proved complete, by iterating the Theorem.
+  {The combination is one effect. Its axioms are those of
+  $\mathit{Ax}_1$ carried by $\iota_1$ (with $\iota_1\,l$ and
+  $\iota_1\,r$ in place of $l$ and $r$), those of $\mathit{Ax}_2$
+  carried by $\iota_2$, and those of $\mathit{Ax}_{12}$. Their instances
+  are those of Definition~1, so the precongruence is $\lesssim$, and (A)
+  for this effect is the Theorem. For (S) at the next step, these axioms
+  must be sound in $T_1M_2$ for every substitution. This holds when the
+  axioms of $\mathit{Ax}_1$, $\mathit{Ax}_2$ and $\mathit{Ax}_{12}$ are
+  sound for every substitution for $\sem{\iota_1-}$, $\sem{\iota_2-}$
+  and $\sem-$. Proved in Rocq for State $+$ Probability and for
+  Exceptions $+$ Probability.}
+\end{itemize}
+
+\paragraph{Outside.} Probability $+$ Nondeterminism: {we know of} no
+transformer of one over the other{, and the models we know of need
+distributivity axioms (from memory, not checked)}. State with
+infinitely many locations, each with its own $\mathsf{lookup}$ and
+$\mathsf{update}$: $p$ would be infinite. {Global state with $\get$ and
+$\Put$ of the whole state is covered for every set $S$, including the
+functions from infinitely many locations to values; its operations and
+axioms are not those of $\mathsf{lookup}$ and $\mathsf{update}$.}
+}
+
+
+{
+\section{One program in two orders}
+
+Let $S=\mathbb{N}$, let $\mathsf{Stop}$ be the only exception, and let
+$p\in[0,1]$. As in the tests of [N], a loop is the least tree satisfying
+the equation shown. Let $\mathit{loop}_p$ be the least tree with
+\[
+\mathit{loop}_p=\Do\ b\leftarrow\Flip\,p;\ \mathsf{if}\ b\ \mathsf{then}\
+(\Do\ n\leftarrow\get;\ \Put\,(n+1);\ \mathit{loop}_p)\ \mathsf{else}\
+\mathsf{raise}\,\mathsf{Stop},
+\]
+and let $\mathit{count}_p=(\Put\,0;\ \mathit{loop}_p)$. It counts heads
+until the first tails, then raises $\mathsf{Stop}$. The same text gives a
+tree over the signature of Exceptions over (State $+$ Probability) and a
+tree over that of State over (Exceptions $+$ Probability). Both
+combinations are complete (Sections~5 and~6).
+
+\begin{theorem}
+(i) In Exceptions over (State $+$ Probability), for every $p$,
+\[
+\mathit{count}_p\equiv(\Put\,0;\ \mathit{geom}\ p\ 0;\
+\mathsf{raise}\,\mathsf{Stop}),
+\]
+where $\mathit{geom}$ is the program of T2 in [N].
+(ii) In State over (Exceptions $+$ Probability), for $p<1$,
+\[
+\mathit{count}_p\equiv\mathsf{raise}\,\mathsf{Stop}.
+\]
+\end{theorem}
+
+In (i), the state when $\mathsf{Stop}$ is raised is the count: $n$ with
+probability $p^n(1-p)$. In (ii), the commuting equation of $\Put\,s$
+with $\mathsf{raise}\,e$ gives
+$\Put\,s;\ \mathsf{raise}\,e\equiv\mathsf{raise}\,e$, which erases it.
+
+\begin{proof}
+Both are derivations; neither uses the Theorem.
+
+(i) As trees, $\mathit{loop}_p$ is the loop of T2 followed by
+$\mathsf{raise}\,\mathsf{Stop}$, by induction on the approximations of the
+two loops. In State $+$ Probability, T2 gives
+$\mathit{flip\_while\_true}\ p\equiv(\Put\,0;\ \mathit{geom}\ p\ 0)$, and
+Lemma~2 of [N] and (S4) give
+$(\Do\ n\leftarrow\get;\ \ret\,*)\equiv\ret\,*$. Lemma~1 carries the
+resulting equivalence to the combination, and (Bind) adds
+$\mathsf{raise}\,\mathsf{Stop}$.
+
+(ii) The commuting equations of $\get$ and of $\Put\,s$ with
+$\mathsf{raise}\,\mathsf{Stop}$ erase every $\get$ and $\Put$ before
+$\mathsf{raise}\,\mathsf{Stop}$. With the commuting equation of $\Put\,s$
+with $\Flip$, (S5), Lemma~2 of [N] and (S4), for every $q$:
+\[
+(\Do\ n\leftarrow\get;\ \Put\,(n+1);\
+\mathsf{raise}\,\mathsf{Stop}\pl q\bot)\;\equiv\;
+\mathsf{raise}\,\mathsf{Stop}\pl q\bot .
+\]
+Let $L_n$ be the $n$-th approximation of $\mathit{loop}_p$. By induction on
+$n$, with the axioms of Probability carried by the injections,
+\[
+L_n\lesssim\mathsf{raise}\,\mathsf{Stop}\quad\text{and}\quad
+\mathsf{raise}\,\mathsf{Stop}\pl{1-p^n}\bot\lesssim L_n .
+\]
+(Lub) gives
+$\mathit{loop}_p\lesssim\mathsf{raise}\,\mathsf{Stop}$. For the converse,
+let $r<1$; since $p<1$, there is $n$ with $r\le1-p^n$, so
+\[
+\mathsf{raise}\,\mathsf{Stop}\pl r\bot\;\lesssim\;
+\mathsf{raise}\,\mathsf{Stop}\pl{1-p^n}\bot\;\lesssim\; L_n\;\lesssim\;
+\mathit{loop}_p ,
+\]
+and (Cont) concludes. Finally
+$\Put\,0;\ \mathsf{raise}\,\mathsf{Stop}\equiv\mathsf{raise}\,\mathsf{Stop}$.
+\end{proof}
+
+Both are proved in Rocq.
+}
+
+\paragraph{Sources.}
+[N] Completeness for State and Probability, statement and proof outline,
+17 December 2026. The report: hal-05387384. {Rocq: folder
+\texttt{general/} of the development.}
+
+\end{document}
