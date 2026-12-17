@@ -1,0 +1,1942 @@
+\documentclass[a4paper,cleveref, autoref, thm-restate,anonymous]{lipics-v2021}
+%DIF LATEXDIFF DIFFERENCE FILE
+%DIF DEL ecoop26.tex       Thu Feb 26 16:06:13 2026
+%DIF ADD ecoop26_rev.tex   Thu Feb 26 16:08:45 2026
+%This is a template for producing LIPIcs articles. 
+%See lipics-v2021-authors-guidelines.pdf for further information.
+
+%for anonymousing the authors (e.g. for double-blind review), add "anonymous"
+%for producing a PDF according the PDF/A standard, add "pdfa"
+
+%\hideLIPIcs  %uncomment to remove references to LIPIcs series (logo, DOI, ...), e.g. when preparing a pre-final version to be uploaded to arXiv or another public repository
+
+\usepackage{amsmath,amssymb,stmaryrd,txfonts,color,xcolor}
+
+%\newcommand{\vlad}[1]{\textcolor{blue}{Vlad: #1}}
+%\newcommand{\david}[1]{\textcolor{red}{David: #1}}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\bool}{\mathbb{B}}
+\newcommand{\true}{\mathit{true}}
+\newcommand{\false}{\mathit{false}}
+\newcommand{\Set}{\mathit{Set}}
+\newcommand{\fitree}{\mathit{fitree}}
+\newcommand{\itree}{\mathit{itree}}
+\newcommand{\pure}{\mathit{pure}}
+\newcommand{\impure}{\mathit{impure}}
+\newcommand{\CPO}{\mathit{CPO}}
+\newcommand{\bind}{\mathit{bind}}
+\newcommand{\fbind}{\mathit{fbind}}
+\newcommand{\ccase}{\mathsf{case}}
+\newcommand{\oof}{\mathsf{of}}
+\newcommand{\eend}{\mathsf{end}}
+\newcommand{\llet}{\mathsf{let}}
+\newcommand{\iin}{\mathit{in}}
+\newcommand{\ret}{\mathit{ret}}
+\newcommand{\mdo}[1]{\mathrm{do}\ #1}
+\newcommand{\letin}[2]{\mathrm{let}\ #1 \ \mathrm{in}\ #2}
+\newcommand{\inl}{\mathsf{inl}}
+\newcommand{\inr}{\mathsf{inr}}
+\newcommand{\while}{\mathsf{while}}
+\newcommand{\whilefuel}{\mathsf{while\_fuel}}
+\newcommand{\nbzeroes}{\mathit{nb\_zeroes}}
+\newcommand{\iter}{\mathit{iter}}
+\newcommand{\iif}{\mathsf{if}}
+\newcommand{\even}{\mathit{even}}
+\newcommand{\tthen}{\mathsf{then}}
+\newcommand{\eelse}{\mathsf{else}}
+\newcommand{\ttt}{*}
+\newcommand{\cont}{\mathit{Cont}}
+\newcommand{\flip}{\mathit{flip}}
+\newcommand{\flipeff}{\mathbf{Flip}}
+\newcommand{\state}{\mathit{State}}
+\newcommand{\statet}{\mathit{StateT}}
+\newcommand{\get}{\mathit{get}}
+\newcommand{\geteff}{\mathbf{get}}
+\newcommand{\sput}{\mathit{put}}
+\newcommand{\sputeff}{\mathbf{put}}
+\newcommand{\fget}{\mathit{fget}}
+\newcommand{\fput}{\mathit{fput}}
+\newcommand{\fret}{\mathit{fret}}
+\newcommand{\trigger}{\mathit{trigger}}
+\newcommand{\lub}{\mathit{lub}}
+\newcommand{\fx}{\mathit{fx}}
+\newcommand{\gx}{\mathit{gx}}
+\newcommand{\gy}{\mathit{gy}}
+\newcommand{\fy}{\mathit{fy}}
+\newcommand{\fz}{\mathit{fz}}
+\newcommand{\fold}{\mathit{fold}}
+\newcommand{\ffold}{\mathit{ffold}}
+\newcommand{\floor}[1]{\llfloor{#1}\rrfloor}
+\newcommand{\node}{\mathit{node}}
+
+\newenvironment{notation}{\noindent \textbf{Notation.}}{}
+
+\bibliographystyle{plainurl}% the mandatory bibstyle
+
+\title{A Domain-Theoretic Framework for Composing Effectful Programs and Their Equations}
+%\title{Domain-Theoretic Interaction Trees and Program Equivalence in Rocq} %TODO Please add
+
+%\titlerunning{Dummy short title} %TODO optional, please use if title is longer than one line
+
+\author{David Nowak}{Univ.\ Lille, CNRS, Centrale Lille, UMR 9189 CRIStAL, F-59000 Lille, France}{}{}{}
+
+\author{Vlad Rusu}{Univ.\ Lille, Inria, CNRS, Centrale Lille, UMR 9189 CRIStAL, F-59000 Lille, France}{Vlad.Rusu@inria.fr}{}{}
+
+\authorrunning{D. Nowak and V.Rusu} 
+
+\Copyright{David Nowak and Vlad Rusu} 
+
+\ccsdesc[100]{Logic and verification - Equational reasoning}
+
+%{\textcolor{red}{Replace ccsdesc macro with valid one}} %TODO mandatory: Please choose ACM 2012 classifications from https://dl.acm.org/ccs/ccs_flat.cfm 
+
+\keywords{Interaction Trees; Domain Theory; Monad; Program Equivalence} %TODO mandatory; please add comma-separated list of keywords
+
+%\supplement{}%optional, e.g. related research data, source code, ... hosted on a repository like zenodo, figshare, GitHub, ...
+
+%\acknowledgements{I want to thank \dots}%optional
+
+%\nolinenumbers %uncomment to disable line numbering
+
+%Editor-only macros:: begin (do not touch as author)%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\EventEditors{John Q. Open and Joan R. Acces}
+\EventNoEds{2}
+\EventLongTitle{42nd Conference on Very Important Topics (CVIT 2016)}
+\EventShortTitle{CVIT 2016}
+\EventAcronym{CVIT}
+\EventYear{2016}
+\EventDate{December 24--27, 2016}
+\EventLocation{Little Whinging, United Kingdom}
+\EventLogo{}
+\SeriesVolume{42}
+\ArticleNo{23}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%DIF PREAMBLE EXTENSION ADDED BY LATEXDIFF
+%DIF UNDERLINE PREAMBLE %DIF PREAMBLE
+\RequirePackage[normalem]{ulem} %DIF PREAMBLE
+\RequirePackage{color}\definecolor{RED}{rgb}{1,0,0}\definecolor{BLUE}{rgb}{0,0,1} %DIF PREAMBLE
+\providecommand{\DIFadd}[1]{{\protect\color{blue}\uwave{#1}}} %DIF PREAMBLE
+\providecommand{\DIFdel}[1]{{\protect\color{red}\sout{#1}}} %DIF PREAMBLE
+%DIF SAFE PREAMBLE %DIF PREAMBLE
+\providecommand{\DIFaddbegin}{} %DIF PREAMBLE
+\providecommand{\DIFaddend}{} %DIF PREAMBLE
+\providecommand{\DIFdelbegin}{} %DIF PREAMBLE
+\providecommand{\DIFdelend}{} %DIF PREAMBLE
+\providecommand{\DIFmodbegin}{} %DIF PREAMBLE
+\providecommand{\DIFmodend}{} %DIF PREAMBLE
+%DIF FLOATSAFE PREAMBLE %DIF PREAMBLE
+\providecommand{\DIFaddFL}[1]{\DIFadd{#1}} %DIF PREAMBLE
+\providecommand{\DIFdelFL}[1]{\DIFdel{#1}} %DIF PREAMBLE
+\providecommand{\DIFaddbeginFL}{} %DIF PREAMBLE
+\providecommand{\DIFaddendFL}{} %DIF PREAMBLE
+\providecommand{\DIFdelbeginFL}{} %DIF PREAMBLE
+\providecommand{\DIFdelendFL}{} %DIF PREAMBLE
+%DIF AMSMATHULEM PREAMBLE %DIF PREAMBLE
+\makeatletter %DIF PREAMBLE
+\let\sout@orig\sout %DIF PREAMBLE
+\renewcommand{\sout}[1]{\ifmmode\text{\sout@orig{\ensuremath{#1}}}\else\sout@orig{#1}\fi} %DIF PREAMBLE
+\makeatother %DIF PREAMBLE
+%DIF COLORLISTINGS PREAMBLE %DIF PREAMBLE
+\RequirePackage{listings} %DIF PREAMBLE
+\RequirePackage{color} %DIF PREAMBLE
+\lstdefinelanguage{DIFcode}{ %DIF PREAMBLE
+%DIF DIFCODE_UNDERLINE %DIF PREAMBLE
+  moredelim=[il][\color{red}\sout]{\%DIF\ <\ }, %DIF PREAMBLE
+  moredelim=[il][\color{blue}\uwave]{\%DIF\ >\ } %DIF PREAMBLE
+} %DIF PREAMBLE
+\lstdefinestyle{DIFverbatimstyle}{ %DIF PREAMBLE
+	language=DIFcode, %DIF PREAMBLE
+	basicstyle=\ttfamily, %DIF PREAMBLE
+	columns=fullflexible, %DIF PREAMBLE
+	keepspaces=true %DIF PREAMBLE
+} %DIF PREAMBLE
+\lstnewenvironment{DIFverbatim}[1][]{\lstset{style=DIFverbatimstyle}}{} %DIF PREAMBLE
+\lstnewenvironment{DIFverbatim*}[1][]{\lstset{style=DIFverbatimstyle,showspaces=true}}{} %DIF PREAMBLE
+\lstset{extendedchars=\true,inputencoding=utf8}
+
+%DIF END PREAMBLE EXTENSION ADDED BY LATEXDIFF
+
+\begin{document}
+
+\maketitle
+
+%TODO mandatory: add short abstract of the document
+\begin{abstract}
+Interaction trees are a uniform compositional framework for representing effectful and potentially non-terminating computations. We develop a domain-theoretic formalization of interaction trees in the Rocq prover that handles (co)recursion and divergence naturally. We show that coproducts of interaction trees exist, allowing the modular combination of effect signatures, and that the equations defining each individual effect are seamlessly integrated through this structure. This enables modular equational reasoning for programs combining multiple effects. To illustrate the expressiveness of our approach, we verify the correctness of a stateful probabilistic computation and prove the equivalence between two programs whose termination depends on a mathematical conjecture.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Modern programming languages must account for computations involving effects such as mutable state, exceptions, nondeterminism, input/output, and continuations. Designing principled and compositional frameworks to reason about such effects has long been a central problem in programming language theory. A major breakthrough came from category theory, where monads emerged as a unifying abstraction for structuring computations with effects. Eugenio Moggi showed that monads offer a categorical semantics for effectful computation, bridging the gap between pure mathematical structure and programming practice \cite{Moggi89,Moggi91a}. Philip Wadler later demonstrated how Moggi’s insight could be applied concretely in the Haskell programming language \cite{Wadler92}.
+
+Following this insight, language designers (especially within the Haskell community) began using monads to structure a wide range of computational effects. However, while monads neatly capture individual effects, it is not immediately clear how to combine monads to represent interacting effects. Several approaches have been proposed to address this composition problem.
+
+One classical approach relies on distributive laws \cite{Beck69}, which are natural transformations satisfying coherence conditions ensuring that the composite of two monads is itself a monad. Although elegant in theory, such distributive laws are often difficult or impossible to construct in practice, as they require highly specific interactions between effects.
+
+In practice, particularly in Haskell, a more operational approach was developed through monad transformers \cite{Moggi91b}. A monad transformer extends an existing monad with an additional effect, producing a new monad. Despite their practicality, transformers do not always exist for every pair of effects, and their definitions appear to be ad hoc.
+
+A more systematic and principled construction is provided by coproducts in the category of monads \cite{LG02}. Categorically, a coproduct combines two structures in the most general way possible, preserving the behavior of each of them, without imposing  additional interactions. It yields a monad that supports both effects in a modular way.
+Unfortunately, coproducts are not guaranteed to exist for all monads, and can be difficult to construct even when they exist. By restricting one's attention to \emph{free monads}, however, the situation simplifies considerably: coproducts of free monads always exist and their construction is straightforward~\cite{Swierstra08}.
+%
+A free monad corresponds to a signature of operations and represents all terms that can be formed from these operations without interpretation. Mathematically, it freely adds monad structure to a functor (including its action on morphisms). And the coproduct of two free monads is simply the free monad on the sum of their generating functors.
+
+While free monads can easily be defined  in Haskell, their standard inductive definition cannot be transferred to Rocq, as it violates \emph{strict positivity}, which, in turn, compromises logical consistency. To circumvent this limitation, one can
+adopt \textit{freer} monads which preserve positivity while expressing the same idea: computations constructed from abstract operations \cite{KI15}. Unlike free monads, freer monads require only the object-level mapping of a signature and not the full functorial action. As with free monads, coproducts of freer monads always exist and are straightforward to construct: the coproduct of two freer monads is simply the freer monad over the sum of their operation signatures.
+
+\emph{Interaction-tree monads}~\cite{itree19} are a coinductive generalization of freer monads. They enable the representa\-tion of possibly infinite effectful computations. Each node of an interaction tree represents either a pure value \DIFdelbegin \DIFdel{, }\DIFdelend \DIFaddbegin \DIFadd{or }\DIFaddend an effectful operation with a continuation\DIFdelbegin \DIFdel{, or a silent steps to insure the }\emph{\DIFdel{productiveness}} %DIFAUXCMD
+\DIFdel{of corecursive computations. In this sense, interaction }\DIFdelend \DIFaddbegin \DIFadd{. Additional }\emph{\DIFadd{silent steps}} \DIFadd{are included for technical reasons -  to make the definitions acceptable for Rocq's productiveness checker of corecursive definitions. Interaction }\DIFaddend trees extend freer monads with coinduction, preserving modularity and compositionality while also supporting infinite behaviors, concurrency, and interaction with external environments. This makes them a powerful foundation for verified semantics, interpreters, and interactive systems in proof assistants such as Rocq \cite{Koh19,Silver23}.
+%
+More recently, the choice-tree monad was introduced \cite{Chappe25}. It is a coinductive monad that extends  interaction trees with native support for nondeterministic branching, enabling the direct representation and equational reasoning about nondeterministic, recursive, and impure programs in Rocq.
+
+\DIFaddbegin \medskip
+
+\DIFaddend In this paper we present a novel formalization of interaction trees in Rocq.
+%that supports equational reasoning.
+Our approach is grounded in domain theory, 
+%which we formalized in earlier work as a Rocq library \cite{jlamp24}, and 
+which enables us to describe possibly non-terminating computations without relying on  silent steps for productiveness.
+%DIF < \david{N'est-ce pas une soumission anonyme ?} 
+%DIF < \vlad{Ah, oui, il va falloir masquer cette référence.}\david{J'ai marqué d'autres occurences de cette référence (y compris dans l'appendice) avec la même question.}
+%DIF > 
+%DIF > \textcolor{blue}{
+\DIFaddbegin \DIFadd{Starting from a base relation that specifies the primitive effects, we take its congruence closure with respect to both the monadic structure and the formation of least upper bounds. Closure under least upper bounds enables reasoning about equivalences between
+possibly non-terminating programs by reducing them to equivalences between their terminating approximations. The congruence relation is proved   to be correct, in the sense that equivalent computations have equal denotations. In our setting, denotations are given by interpreting  computations with given effects in a monad implementing the same effects. 
+The proof of correctness is established once and for all, under the assumption that the base relation is itself correct: the correctness of the base relation  is proved once per effect family. 
+Overall, the correctness of the equivalence relation is independent of the proofs of equivalence for specific programs. 
+%DIF > which is established on a case-by-case basis.
+}
+
+%DIF > 
+\DIFaddend Moreover, our formalization supports coproducts and modular equational reasoning for programs that combine multiple effects: the equations defining each individual effect are seamlessly integrated through the coproduct structure of interaction trees. We illustrate the expressiveness of our framework by proving the correctness of a possibly non-terminating, stateful probabilistic program, and by establishing the equivalence between two programs encoding the Syracuse sequence, whose termination depends on an open mathematical conjecture.
+
+\paragraph*{Related Work}
+%
+%\vlad{ici ou dans la conclusion ?}\david{Ici car je rebondis sur l'introduction et je donne un avant-goût de ce qu'on va présenter.}
+%
+\DIFaddbegin 
+
+\subparagraph*{\DIFadd{FreeSpec.}}
+\DIFaddend The FreeSpec framework \cite{Letan20,Letan18} offers a principled approach to the modular verification of effectful programs in Rocq. It models computations as programs built using a freer monad, where each effectful request is handled by an operational semantics describing how the system state evolves. This design works well for deterministic effects, in which each request produces a single, well-defined result and a uniquely determined successor state. However, extending FreeSpec to nondeterministic or probabilistic effects introduces additional complexity. In such settings, an effect may yield a set or distribution of possible outcomes, and the simple automaton-style operational semantics used by FreeSpec is no longer sufficient. Properly capturing probabilistic behavior would require a generalized probabilistic automaton or stochastic transition system, which is not supported in the original framework. %DIF < 
+\DIFdelbegin \DIFdel{In contrast, our approach builds on the interaction-tree monad \mbox{%DIFAUXCMD
+\cite{itree19}}\hskip0pt%DIFAUXCMD
+, a coinductive generalization of freer monads that naturally accommodates possibly infinite executions.
+Rather than }\DIFdelend \DIFaddbegin \DIFadd{Moreover, freer monads can only encode finite computations.
+}
+
+\DIFadd{In contrast to }\DIFaddend giving an explicit operational semantics and reasoning through pre- and post-conditions, we specify effects directly by equations describing the laws they satisfy, and we reason about programs equationally within the monadic structure. The equational style substantially simplifies reasoning and unifies the handling of diverse effects. Furthermore, effect composition in our framework is achieved through the coproduct of effect signatures. Each individual effect is specified independently by its equations, and, when composed, the equations are automatically integrated via the coproduct structure of the interaction-tree monad. This modularity ensures that new effects can be added without reengineering existing proofs. As a result, our approach provides a clean, extensible foundation for reasoning about a broad spectrum of computational effects, including probabilistic and infinite behaviors, directly within Rocq, while retaining  the  algebraic nature of freer-monad-based designs.
+
+\DIFdelbegin \DIFdel{While our }\DIFdelend \DIFaddbegin \subparagraph*{\DIFadd{Interaction Trees.}}
+\DIFadd{Our }\DIFaddend work is closely related to \DIFdelbegin \DIFdel{existing developments }\DIFdelend \DIFaddbegin \DIFadd{prior work }\DIFaddend on interaction trees \cite{itree19}\DIFdelbegin \DIFdel{, it }\DIFdelend \DIFaddbegin \DIFadd{. We retain a central virtue of this framework: the separation between effect sequencing and effect interpretation. However,
+%DIF > While our work is closely related to existing developments on interaction trees \cite{itree19},
+our approach }\DIFaddend differs both conceptually and technically in how it handles equality and (co)recursion. In the standard interaction-tree framework of~\cite{itree19}, silent steps representing  internal transitions induce a notion of weak bisimulation on interaction trees. The silent steps are \DIFdelbegin \DIFdel{also }\DIFdelend required for ensuring that corecursive definitions are guarded, and therefore accepted by Rocq’s builtin productiveness checker. The consequence is that proofs typically require coinductive reasoning up to weak bisimulation. %, which can be verbose and difficult to integrate with Rocq’s standard rewriting tactics. 
+
+In contrast, \DIFdelbegin \DIFdel{in our domain theoretical approach
+, bisimulation and equality are }\emph{\DIFdel{provably}} %DIFAUXCMD
+\DIFdel{equivalent.
+%DIF <  In contrast, in our approach is grounded in domain theory, which provides a denotational semantics for effectful computations as elements of an algebraic-complete partial order in which bisimulation and equality are \emph{provably} equivalent.
+Within this setting, we define an equivalence relation endowed with the appropriate congruence properties, allowing Rocq to perform rewriting directly. This }\DIFdelend %DIF > in 
+\DIFaddbegin \DIFadd{our domain-theoretical approach
+}\DIFaddend removes the need for ad-hoc silent transitions and weak-bisimulation arguments, while preserving the ability to express infinite behaviors. 
+%
+\DIFdelbegin \DIFdel{A clear example of this appears in Section~\ref{sec:ffold}, where we define }\DIFdelend %DIF > A clear example of this appears in Section~\ref{sec:ffold}, where we define a $\fold$ function that traverses  possibly infinite interaction trees and
+%DIF > produces values 
+%DIF > that are not in a Rocq builtin coinductive type, %but in a CPO.
+\DIFaddbegin \DIFadd{For instance, consider two possibly non-terminating programs that each compute a natural number if they terminate. To prove that the programs are equivalent, prior methods 
+traverse the corresponding interaction trees using a Rocq corecursive function, which 
+encodes the program results into a coinductive counterpart of the naturals; the coinductive  type 
+is required by Rocq as return type of a corecursive function. Completing the proof of program equivalence additionally  requires a proof by coinduction that the results are bisimilar. 
+The counterpart of their corecursive function in our approach is }\DIFaddend a $\fold$ function  \DIFdelbegin \DIFdel{for providing }\DIFdelend \DIFaddbegin \DIFadd{that traverses  }\DIFaddend possibly infinite interaction trees \DIFdelbegin \DIFdel{with a denotational semantics. This function }\DIFdelend \DIFaddbegin \DIFadd{and
+}\DIFaddend produces values 
+that are not in a Rocq builtin coinductive type, \DIFdelbegin \DIFdel{hence, it cannot be defined as a Rocq builtin corecursive function. %DIF < In contrast, the implementation in~\cite{itree19} replaces $\fold$ with a less powerful corecursive function, $\mathit{loop}$, which Rocq accepts due to the incorporation of silent transitions.
+%DIF < Consequently, our framework supports simpler and more algebraic proofs, relying on ordinary equational reasoning rather than specialized coinductive techniques.
+}%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdel{This semantic shift has important practical consequences for verification and proof automation.
+Because our equivalence relation }\DIFdelend \DIFaddbegin \DIFadd{but in a CPO. For the equivalence of programs computing natural numbers, we
+simply work in the flat CPO of natural numbers, 
+with plain equality instead of bisimulation. This is arguably simpler and more natural.
+}
+
+
+%DIF > This semantic shift has important practical consequences for verification and proof automation.
+\DIFadd{One ingredient specific to our approach }\DIFaddend is a congruence \DIFaddbegin \DIFadd{relation }\DIFaddend compatible with program \DIFdelbegin \DIFdel{constructs, }\DIFdelend \DIFaddbegin \DIFadd{sequencing and least upper bounds and parameterized by effect-specific equations. The congruence is proved correct with respect to denotations implementing the same corresponding effects, and can then be used to prove program equivalence
+using  }\DIFaddend standard Rocq rewriting tactics\DIFdelbegin \DIFdel{can be applied directly to simplify terms and discharge proof obligations}\DIFdelend , without requiring custom coinduction principles or up-to reasoning.  \DIFdelbegin \DIFdel{The domain-theoretic interpretation enable us to prove in Rocq that all equations are sound with respect to the denotational semantics, so proofs can proceed purely equationally and compositionally. }\DIFdelend As a result, reasoning about effectful\DIFdelbegin \DIFdel{or }\DIFdelend \DIFaddbegin \DIFadd{, possibly }\DIFaddend infinite computations becomes tractable and amenable to automation: complex behavioral properties can be established through straightforward algebraic rewrites rather than elaborate weak-bisimulation arguments. 
+% This makes our framework both conceptually cleaner and  practical for %large-scale
+% mechanized verification of effectful systems in Rocq.
+%DIF > Unlike prior work, we define a single parametric equivalence relation, parameterized by effect-specific equations, and establish its correctness once and for all. This correctness proof is independent of the proofs that specific programs are equivalent. The latter are still performed for each pair of programs, but on a simpler basis. 
+\DIFaddbegin \DIFadd{By cleanly separating the one-time verification of the equivalence relation from its repeated use in program verification, we achieve the right level of abstraction. This modularity is especially valuable when effects are combined. When reasoning purely in the denotational semantics, typically within a combined monad, it is difficult to disentangle reasoning about individual effects from reasoning about their interaction. In contrast, our approach cleanly separates these concerns via coproducts and a coproduct equivalence, allowing independent reasoning per effect before studying their interplay.
+}\DIFaddend 
+
+\DIFaddbegin \medskip
+
+\DIFadd{For fair comparison, we also mention possible drawbacks of our approach.
+Working in domain theory  requires us to prove many nontrivial continuity results in Rocq. However, those proofs are done once and for all (i.e., before proving program equivalence), and the complexity of the proofs is kept low by using compositional techniques.
+Moreover, our congruence relation is correct with respect to denotation, but not necessarily complete. Proving program equivalence directly in the denotation is, obviously, complete, but, as argued earlier, too complex in practice, especially in the presence of multiple effects. Our congruence relation was carefully designed to be both correct and, as demonstrated by examples, expressive enough in practice.
+}
+
+\subparagraph*{\DIFadd{Monae.}}
+\DIFaddend While our work shares the goal of enabling equational reasoning about monadic effectful programs with the Monae library \cite{AGNS21,AN20,ANS19}, following the approach advocated by Gibbons and Hinze \cite{GH11}, our framework differs in both representation and abstraction. In Monae, effects are abstracted through type-class-like interfaces (implemented via mixins and canonical structures) and specified by equational laws. In contrast, our interaction-tree monads provide a mathematical replacement for these interfaces, offering a uniform and compositional representation of effectful components as coinductive interaction trees.
+%
+\DIFdelbegin \DIFdel{The }\DIFdelend \DIFaddbegin \DIFadd{Our }\DIFaddend interaction-tree framework naturally supports complex scenarios, such as combining interaction-tree monads (to model components whose implementation is unknown) with standard monads (to model fully implemented programs). For example, a state monad transformer can be layered on top of a probabilistic interaction-tree monad to represent a stateful program that interacts with a probabilistic component. This illustrates how our approach internalizes and formalizes effect abstraction in a fully equational setting, achieving with interaction-tree monads what Monae accomplishes through type-class-like machinery.
+
+%DIF > We will add a comparison our work with [5-7]. However, as noted by Reviewer #36C, "the result is a system with seemingly better modularity that prior work in two ways: availability of uniform "easy"-to-define coproducts". Having constructions that are easy to define is essential in the formal mechanization in a proof assistant.
+\DIFaddbegin 
+
+%DIF > \textcolor{blue}{
+\subparagraph*{\DIFadd{Algebraic Effects.}}
+\DIFadd{Our work is related to the algebraic approach to computational effects developed by Hyland, Plotkin, and Power \mbox{%DIFAUXCMD
+\cite{HPP02,HPP06,PP01}}\hskip0pt%DIFAUXCMD
+. They formalized effects as enriched Lawvere theories encoding operations and their equations. They showed that combining effects corresponds to canonical operations on these theories, notably coproducts (sum) for independent effects like exceptions and I/O, and tensor products (commutative combination) for stateful interactions where operations must commute. Their framework elegantly explains monad transformers as derived consequences of effect combination, and establishes adequacy results linking operational behavior with denotational semantics. We extend this perspective by providing a domain-theoretic formalization of these ideas in the Rocq prover: where their work offers a semantic and categorical account, we deliver a representation of effectful computation through interaction trees, ensuring that the equational properties of each individual effect are preserved under composition, enabling modular reasoning about programs with multiple effects. Our development not only realizes their theoretical insights in a mechanized setting but also introduces novel capabilities for reasoning about non-termination and equivalence of programs whose behavior hinges on deep mathematical properties, thereby bridging the gap between abstract algebraic theory and practical program verification.
+}
+
+\subparagraph*{\DIFadd{Contextual equivalence.}}
+\DIFaddend Contextual equivalence for polymorphic languages with recursion and generic effects is studied by \cite{JSV10} who characterized it using logical relations.
+%
+In \cite{LGL17}, the authors develop an abstract account of applicative bisimilarity for an untyped lambda calculus with generic algebraic effects and prove that it is contained in contextual equivalence.
+%
+In \cite{SV18}, a simply-typed language with recursion and generic algebraic effects is presented along with a modal logic for expressing program behavior. This logic induces a notion of logical equivalence that is sound with respect to contextual equivalence.
+%
+These works represent just a few choices from a substantial and growing body of literature on program equivalence for effectful languages.
+
+\DIFdelbegin \subparagraph*{\DIFdel{Outline.}}
+%DIFAUXCMD
+\DIFdelend \DIFaddbegin \paragraph*{\DIFadd{Paper Overview}}
+\DIFaddend Section~\ref{sec:background} provides the necessary background on domain theory, focusing on key notions: \DIFdelbegin \DIFdel{Complete }\DIFdelend \DIFaddbegin \DIFadd{complete }\DIFaddend Partial Orders (CPOs) \DIFaddbegin \DIFadd{and variants thereof}\DIFaddend , continuous functions, and fixpoint theorems for defining (co)recursive functions and coinductive reasoning.
+%DIF < 
+\DIFaddbegin \DIFadd{In order to prepare our definition of interaction trees we adapt the notion of Labelled Partial Container (LPC) and related results from our previous work}\footnote{\DIFadd{Anonymized version available at }\url{https://tinyurl.com/yrpakwdt}\DIFadd{.}}\DIFadd{.
+}
+
+\DIFaddend Building on this foundation, Section~\ref{sec:monads} introduces \DIFdelbegin \DIFdel{CPO-monads}\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monads}\DIFaddend , a monadic structure where \DIFaddbegin \DIFadd{values can be partially defined 
+%DIF > \david{Il manque un ``and'' ici ?}
+and }\DIFaddend the sequencing of actions is a continuous function. Concrete examples of \DIFdelbegin \DIFdel{CPO-monads }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monads }\DIFaddend are presented: continuation, state (transformer), and probability. 
+%DIF < 
+\DIFaddbegin 
+
+\DIFaddend Section~\ref{sec:itree}  \DIFdelbegin \DIFdel{then examines the specific case of the interaction-tree CPO-monad and its associated equational reasoning techniques . 
+}\DIFdelend \DIFaddbegin \DIFadd{defines interaction trees as LPCs and shows how the resulting construction is organized as a CPO-valued monad. The construction is done once and for all, and interaction trees are used in the rest of the paper without reference  to the underlying encoding. The sequencing operation (}\emph{\DIFadd{bind}}\DIFadd{), and a }\emph{\DIFadd{fold}} \DIFadd{function for traversing and interpreting the effects
+of interaction trees, are defined using domain-theoretical techniques. Equational reasoning techniques are introduced via a generic congruence relation built on a base relation (specific to each effect family), closed under generic operations such as sequencing and least-upper bounds. The correctness of the relation with respect to denotations of interaction trees as concrete CPO-valued moands is proved.
+}
+
+\DIFaddend %
+Section~\ref{sec:coprod} constructs the coproduct of interaction-tree monads by combining their effect signatures and shows how their equational \DIFdelbegin \DIFdel{theories }\DIFdelend \DIFaddbegin \DIFadd{reasoning tehcniques }\DIFaddend can be combined as well. \DIFaddbegin \DIFadd{Essentially, the equations for each effect are still correct (with respect of the denotation of the coproduct), as are new equations stating that the effects commute in the coproduct.
+}
+
+\DIFaddend %
+We illustrate these concepts with detailed examples in Section~\ref{sec:examples} and present our conclusions in Section~\ref{sec:concl}. 
+\DIFdelbegin \DIFdel{An Appendix provides details about a domain-theoretical construction called }\emph{\DIFdel{completion}} %DIFAUXCMD
+\DIFdel{which serves as a replacement of Rocq's coinductive types, and which we  use for defining interaction trees.
+}\DIFdelend %DIF > An Appendix provides details about a domain-theoretical construction called \emph{completion} which serves as a replacement of Rocq's coinductive types, and which we  use for defining interaction trees.
+
+%The Rocq implementation is available at \ldots For  readability and generality the paper does not use Rocq code.
+A complete implementation  in the Rocq proof assistant is available at:
+
+\url{https://tinyurl.com/itreedomain}. 
+
+The paper itself is written using conventional mathematical notation. This serves two purposes: first, it enhances readability, making the material accessible to a broader audience without expertise in Rocq or dependent type theory; and second, it underscores the generality of our method\DIFdelbegin \DIFdel{, showing that the techniques are not tied to a particular system and could be adapted to other proof assistants.
+%DIF <  like Isabelle/HOL or Lean.
+}\DIFdelend \DIFaddbegin \DIFadd{.
+}\DIFaddend 
+
+\section{\DIFdelbegin \DIFdel{Background}\DIFdelend \DIFaddbegin \DIFadd{Preliminaries}\DIFaddend : Elements of Domain Theory} 
+\label{sec:background}
+
+\label{sec:domain}
+
+This section reviews the necessary background on domain theory, drawing from standard textbooks~\cite{domains_and_lambda_calculi,mathematical_theory_of_domains,winskel93}. Our Rocq implementation formalizes a superset of the results presented hereafter.% and our previous work~\cite{jlamp24}.\david{N'est-ce pas une soumission anonyme ?}
+
+\subsection{Order relations}
+\DIFaddbegin \DIFadd{All the order relations in this section
+are meant to be interpreted as }\emph{\DIFadd{definition}} \DIFadd{orders: $x \preceq y $ means that $x$ is at most as defined as $y$; when present, a least element $\bot$ is interpreted as being undefined. 
+}
+
+
+  \DIFaddend A \emph{partially-ordered set}  (poset) is a pair  $(C,\preceq)$ consisting of a set $C$ and a partial order $\preceq$ 
+  on $C$.
+
+
+  A \DIFaddbegin \emph{\DIFadd{pointed partial order}} \DIFadd{(PPO) is a triple  $(C,\preceq,\bot)$   where $(C,\preceq)$ is a poset and 
+   $\bot \in C$ is the least element, i.e., $\bot \preceq c$ for all $c \in C$. 
+   }
+
+\DIFadd{A PPO $(C,\preceq,\bot)$ is }\emph{\DIFadd{flat}} \DIFadd{when $\preceq$ restricted to $C \setminus \{\bot\}$ is equality. That is, $c \preceq c'$ iff
+$c = \bot$ or $c = c'$.
+}
+
+  
+  \DIFadd{A }\DIFaddend set $S \subseteq C$ is \emph{directed} if $S \not = \emptyset$ and for all $x,y \in S$ there exists $z \in S$
+  such that $x,y \preceq z$. 
+  \DIFaddbegin \DIFadd{Directed sets are a generalization of linearly-ordered monotonic sequences: the difference lies in the fact that the upper bound $z$ 
+  is not necessarily equal to $x$ or to $y$. The intuition behind directed sets is the elements of the set follow a certain "direction": if two elements $x$ and $y$ stray away from the direction, there is an element $z$ than brings them back in the right direction.
+  }\DIFaddend 
+
+  The \emph{least upper bound} of a set $S$ is
+  denoted by $\lub \ S$.  \DIFaddbegin \DIFadd{If $S$ is directed, the intuitive meaning of $\lub \ S$ is that it gives the "direction" that  the elements of $S$ follow.
+}
+
+  
+  \DIFaddend A \emph{directed complete partial order} (DCPO) is a poset
+  $(C, \preceq)$  with the  \DIFdelbegin \DIFdel{additional }\DIFdelend property that 
+each directed set $S \subseteq C$ has a least upper bound.
+\DIFdelbegin %DIFDELCMD < 
+
+%DIFDELCMD <   %%%
+\DIFdel{A }\DIFdelend \DIFaddbegin \DIFadd{A }\DIFaddend \emph{\DIFdelbegin \DIFdel{pointed }\DIFdelend \DIFaddbegin \DIFadd{complete }\DIFaddend partial order} (\DIFdelbegin \DIFdel{PPO}\DIFdelend \DIFaddbegin \DIFadd{CPO}\DIFaddend ) is a \DIFdelbegin \DIFdel{triple  $(C,\preceq,\bot)$   where $(C,\preceq)$ is a poset and 
+   $\bot \in C$ is the least element, i.e., $\bot \preceq c$ for all $c \in C$. 
+A }\DIFdelend \DIFaddbegin \DIFadd{DCPO that is also a PPO. For example, any flat PPO is also a CPO: directed sets are either singletons or two-element sets containing~$\bot$: the $\lub$ 
+of a singleton set $\{x\}$ is $x$, and the $\lub$ of a two-element set $\{\bot,a\}$ is $a$. 
+}
+
+\DIFadd{A }\DIFaddend \emph{\DIFdelbegin \DIFdel{complete partial order}\DIFdelend \DIFaddbegin \DIFadd{base}\DIFaddend } \DIFdelbegin \DIFdel{(CPO) is a DCPO that is also a PPO.
+}\DIFdelend \DIFaddbegin \DIFadd{in a DCPO $(C,\preceq) $ is a subset
+$S \subseteq C$ such that each $c \in C$ is the $\lub$ of some directed set $S_c \subseteq S$. 
+Intuitively, a base is a subset all elements are built upon using $\lub$s.
+Of course, the whole set $C$ is a base; but it is not a very interesting one, since $c = \lub\,\{c\}$, i.e., every element is built upon itself.
+}\DIFaddend 
+
+\DIFaddbegin \DIFadd{The introduction of non-trivial bases  motivates the following definitions.
+}\DIFaddend In a DCPO $(C,\preceq)$, an element $c^\circ$ is \emph{compact} \DIFdelbegin \DIFdel{if }\DIFdelend \DIFaddbegin \DIFadd{(or }\emph{\DIFadd{finite}}\DIFadd{) whenever }\DIFaddend for all directed  $S \subseteq C$,
+if $c^\circ \preceq \lub \ S$ then there exists $c \in S$ such that $c^\circ  \preceq c$. \DIFaddbegin \DIFadd{Intuitively this means that for $\lub \ S$ to "overtake" the finite
+$c^\circ$, not all elements of $S$ are necessary, since some $c \in S$ has already overtaken $c^\circ$. For example, in a CPO, $\bot$ is compact.
+}
+
+
+
+\DIFaddend We denote by $C^\circ$ the  set of compacts of $(C,\preceq)$ and by $\preceq^\circ$ the restriction of  $\preceq$
+to $C^\circ$. We call $(C^\circ,\preceq^\circ)$ the \emph{poset of compacts} of $(C,\preceq)$.
+
+We denote by  $C^\circ_{c}$  the set of compacts less or equal to $c$,  i.e.,  $C^\circ_{c} := \{c^\circ \in C^\circ  \mid  c^\circ \preceq c\}$. 
+
+Compact elements \DIFdelbegin \DIFdel{are essential }\DIFdelend \DIFaddbegin \DIFadd{form non-trivial bases }\DIFaddend in \emph{algebraic}
+DCPOs (ADCPOs)\DIFdelbegin \DIFdel{, which are }\DIFdelend \DIFaddbegin \DIFadd{: these are the }\DIFaddend DCPOs with the additional property that for all $c \in C$, the set $C^\circ_{c}$
+is directed and $c = \lub \ C^\circ_{c}$. 
+
+\DIFdelbegin \DIFdel{Algebraic }\DIFdelend \DIFaddbegin \DIFadd{Finally, algebraic }\DIFaddend CPOs  (ACPOs) are the CPOs that are algebraic when seen as DCPOs.
+
+
+\DIFdelbegin \DIFdel{These order relations 
+are meant to be interpreted as }\emph{\DIFdel{definition}} %DIFAUXCMD
+\DIFdel{orders : $x \preceq y $ means that $x$ is at most as defined as $y$; $\bot$ is interpreted as undefined, maximal values are interpreted as being fully defined, and values that are neither undefined nor fully defined
+are partially defined. 
+}%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdel{A }\emph{\DIFdel{flat}} %DIFAUXCMD
+\DIFdel{PPO is such that its elements are either undefined ($\bot$) or fully defined. 
+}%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\subsection{\DIFdel{Closure}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdel{These  orders are }\DIFdelend \DIFaddbegin \subsection{\DIFadd{Closure Properties}}
+\DIFadd{These  orders are }\DIFaddend closed under \emph{Cartesian product} and \emph{exponentiation}.
+
+Consider a set $J$ and a $J$-indexed set of sets $\{ C_j \ | \  j \in J\}$.  Their generalized Cartesian product  $C := \Pi_{j \in J} C_j$ is the set  of functions $\{c : J \to \bigcup_{j \in C} C_j \ | \ \forall j.\, (c\ j) \in C_j\}$.
+
+If $j = \{0,1\}$ one obtains the usual Cartesian product, denoted by $C_0 \times C_1$. 
+
+If all  the sets $C_j$  are identical copies of some set $C$,
+  then $\Pi_{j \in J} C_j$  coincides
+  with \DIFaddbegin \DIFadd{the function space }\DIFaddend $J \to C$.  In this case the product is  an \emph{exponentiation}\footnote{ In the corner case $J = \emptyset$, $J \to C$ has exactly one element, the unique function from $\emptyset$ to~$C$.}. 
+
+  
+  If each~$C_j$ has a partial order $\preceq_j$, 
+the \emph{pointwise order} on $C$, defined by 
+$c \preceq c'$ iff for all $j \in J, c\,j  \preceq_j c' j$,
+is a partial order as well. 
+
+If all the $(C_j,\preceq_j)$ are DCPOs
+then $(C,\preceq)$ is a DCPOs as well.
+\DIFaddbegin \DIFadd{Specifically, if $S \subseteq C$ is directed,
+then for all $j \in J$, the set $\{ f \ j \mid f \in S\}$ is directed, and $\lub \ S = 
+\lambda \, j \to \lub \{f \ j \mid f \in S\}
+$.
+}
+
+
+\DIFaddend If  all the $(C_j,\preceq_j,\bot_j)$
+are CPOs (with $\bot_j \in C_j$) then $(C,\preceq,\bot)$  with $\bot \triangleq \lambda\, j \to \bot_j$ is a CPO as well.  
+
+Finally, if all the $(C_j,\preceq_j,\bot_j)$ are ACPOs then
+$(C,\preceq,\bot)$ is an ACPO as well; its compacts are functions
+$c^\circ : J \to C^{\circ}_j$ 
+with  $c^\circ j \not= \bot_j$ for all but finitely many $j \in J$. 
+
+
+ 
+
+
+\subsection{Completion}
+\label{sec:comp}
+ADCPOs (resp.\ ACPOs) result from posets (resp.\ PPOs) by  \emph{completion}. 
+
+For a poset $(C^\circ,\preceq^\circ)$, an ADCPO $(C,\preceq)$ such that
+ $(C^\circ,\preceq^\circ)$  is isomorphic to the poset of compacts of  $(C,\preceq)$ is a \emph{completion of  $(C^\circ,\preceq^\circ)$}.
+For a PPO \mbox{$(C^\circ,\preceq^\circ,\bot^\circ)$}, a completion is an ACPO $(C,\preceq,\bot)$ such that $(C,\preceq)$ is a completion of $(C^\circ,\preceq^\circ)$. 
+% \mbox{$(C^\circ,\preceq^\circ,\bot)$} is isomorphic to the PPO of compacts of  $(C,\preceq,\bot)$ is  a \emph{completion of $(C^\circ,\preceq^\circ,\bot)$}.
+Completions exist and are unique up to isomorphisms.
+
+
+ \DIFdelbegin \DIFdel{An interesting feature of completions is that they }\DIFdelend \DIFaddbegin \DIFadd{The most common construction is }\emph{\DIFadd{ideal}} \DIFadd{completion, For a poset $(C,\preceq)$, an ideal $I \subseteq C$ is a directed set which is also }\emph{\DIFadd{downwards-closed}}\DIFadd{, i.e.,  if $c \in I$ and $c' \preceq c$ then
+ $c' \in I$. Let $({\cal I},\subseteq)$ denote the poset of ideals of a given poset $(C,\preceq)$, ordered by inclusion. The $\lub$ of a directed set of ideals is the union of the ideals in the set; in particular the $\lub$  of a directed set of ideals is an ideal as well. The  DCPO $({\cal I},\subseteq)$ is algebraic; its set of compact elements ${\cal P} \subseteq {\cal I}$ are the }\emph{\DIFadd{principal ideals}}\DIFadd{, where each principal ideal is a set of the form
+ $\{c' \in C \ | \ c' \preceq c\}$, for some $c \in C$. The function from $C$ to ${\cal P}$  that to each $c \in C$ associates its  principal ideal is a poset isomorphism; hence, $({\cal I},\subseteq)$ is a completion of $(C,\preceq)$.
+ Completions }\DIFaddend also apply to \DIFaddbegin \DIFadd{PPOs $(C,\preceq,\bot)$, and the result is an ACPO, whose least element is  $\{\bot\}$.
+}
+
+\DIFadd{Moreover, completions also apply to }\DIFaddend morphisms.  
+
+Morphisms of posets preserve poset structure, i.e.,
+they are \emph{monotonic} functions. 
+\DIFdelbegin %DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdelend %Morphisms $f : (D,\precsim,\bot_D) \to (C,\preceq,\bot_C)$ PPOs are, moreover,  \emph{strict}: $f \ \bot_D = \bot_C$.
+
+Morphisms of DCPOs preserve DCPO structure, i.e., they are \emph{continuous}: if $(D,\precsim)$ and $(C,\preceq)$ are DCPOs, a function $f : D \to C$ is continuous when
+it is monotonic and \DIFaddbegin \emph{\DIFadd{commutes with $\lub$s}}\DIFadd{, i.e.,
+}\DIFaddend for all directed $S \subseteq D$, $f \ (\lub\ S) = \lub \ (f \ S)$, where $f \ S \triangleq \{ f \ x \mid x \in S\}$.
+
+If $(D^\circ, \precsim^\circ)$ and  $(C^\circ,\preceq^\circ)$ are posets with respective  completions
+$(D,\precsim)$ and $(C,\preceq)$, then for any monotonic  $f^\circ : D^\circ \to C^\circ$ there exists a unique continuous  $f : D \to C$ such that $f \ d^\circ = f^\circ \ d^\circ$ for all compacts  $d^\circ \in D^\circ$. We call $f$ the \emph{completion} of~$f^\circ$. \DIFaddbegin \DIFadd{It is defined as follows: since $(D, \preceq)$ is an ADCPO, for each $d \in D$, 
+$d = \lub\,\{d^\circ \in D^\circ \mid d^\circ \preceq d\}$, and we define $f \ d = \lub\,\{f^\circ \ d^\circ \  | \ d^\circ \in D^\circ, d^\circ \preceq d \}$.
+}\DIFaddend 
+
+
+
+\DIFaddbegin \DIFadd{We note that completions (of posets to DCPOs and of poset morphisms to DCPO morphisms) have a categorical interpretation. They constitute the left adjunct of a forgetful fonctor from the category of DCPOs to the category of posets, which forgets the $\lub$s from DCPOs (leaving only posets) and the commutation with $\lub$s from continuous functions (leaving only monotonic functions).
+However, the introductory notions from domain theory that we use in this paper do not require the additional abstraction level introduced by category theory.
+}\DIFaddend \subsection{Kleene's Fixpoint Theorem}
+\label{sec:kleene}
+Consider a set $C$ and a function $F : C \to C$. Any $x \in C$ such that 
+$F \ x = x$ is called a \emph{fixpoint} of $F$.
+
+If  $F$ is monotonic and
+  $(C,\preceq, \bot)$ is a CPO then the sequence $(F^n)_{n \in \N}$ defined by $F^0 = \bot$ and for all $m \in \N$, $F^{m+1} = F (F^m)$ is monotonic; hence, $\{F^n\mid n \in \N	\}$ is directed. 
+  \emph{Kleene's fixpoint theorem} states that
+if, moreover  $F : C \to C$ is continuous then $F$ has the  least fixpoint $\mu F =\lub\,\{F^n\mid n \in \N	\}$.
+
+This can be used for defining functions: by setting $C := A \to B$ with $A$ a set and $B$ a CPO,
+ the pointwise order on $C$, as seen above, forms a CPO, and the least fixpoint of a continuous $F : (A \to B) \to (A \to B)$ defines  a possibly partial function\footnote{A function $f : A \to B$ is possibly partial  if $f \ x = \bot$ for $x$ in some subset $C$ of $A$; if $C = \emptyset$ the function is total. Possibly partial functions include total ones. Hereafter we drop the "possibly"~ qualifier for possibly  partial functions.} $\mu F : A \to B$.
+ We use this technique for 
+ encoding  partial
+  functions in the total language of the Rocq prover. 
+  For example, the \textit{bind} and \textit{fold} functions on interaction trees are defined in this way. 
+
+ The key condition in Kleene's fixpoint theorem is continuity.
+In practice, it may be difficult to prove this condition directly from its definition. Continuity of a large class of functions can, however, be proved by combining
+elementary continuity results~\cite{winskel93}. These results include the continuity of constant and identity functions,  of the composition of continuous functions, and of the unique completion of a monotonic function.  
+Another result
+states that a function from a  product DCPO
+$X \times Y$ to a DCPO $Z$ is continuous in its argument, say, $(x,y)$, if and only if it is continuous in  $x$ and in $y$ separately. 
+Yet another result, of our own making, gives an
+equivalent characterization of continuity, for the specific setting of 
+\emph{functionals} $F : (A \to B) \to (A \to B)$ with $A$ a set and $B$ a CPO:
+\emph{$F$ is continuous if and only if $F$ is monotonic and, for all directed sets $S \subseteq (A \to B)$},
+$F (\lambda\, (a:A) \to  \lub\,\{ g \ a \mid g \in S\}) =  \lambda\,(a:A) \to \lub\,\{F\ g\ a \mid  g \in S\}$. 
+We call this characterization \emph{H-continuity}. $H$-continuity is easier to establish than plain continuity because the latter requires one to reason about $\lub$s in the higher-order CPO $A \to B$, while the former only 
+uses $\lub$s in the lower-order CPO $B$. \DIFaddbegin \DIFadd{We have used this for defining the $\bind$ and $\fold$ functions on interaction trees.
+}\DIFaddend 
+
+\subsection{Knaster-Tarski's Fixpoint Theorem}
+\label{sec:tarski}
+\noindent Knaster-Tarski's fixpoint theorem gives conditions different from Kleene's fixpoint theorem for the existence of fixpoints. We are interested in greatest
+fixpoints in order to obtain coinductive objects.  
+
+A \emph{complete upper lattice} is a poset $(L,\preceq)$ where $\lub \ S$ exists for all $S \subseteq L$.
+ \noindent A consequence of Knaster-Tarski's  theorem 
+says that if $(L, \preceq)$ is a complete upper lattice and $F : L \to L$ is monotonic, then
+\DIFdelbegin \DIFdel{$\nu F \triangleq \lub\,\{x \in  L  \mid  x \leq f \ x \}$
+}\DIFdelend \DIFaddbegin \DIFadd{$\nu F \triangleq \lub\,\{x \in  L  \mid  x \leq F \ x \}$
+}\DIFaddend is the greatest fixpoint of~$F$.
+The specialization of this result to the 
+ lattice of subsets of a set $Q$, i.e., $(2^Q, \subseteq)$, entails that any monotonic function $F : 2^Q \to 2^Q$
+has \DIFdelbegin \DIFdel{the }\DIFdelend \DIFaddbegin \DIFadd{a }\DIFaddend greatest fixpoint $\nu F \subseteq Q$.
+We say that 
+ $\nu F$  is \emph{coinductively defined} by i\DIFaddbegin \DIFadd{t}\DIFaddend s \emph{functional} $F$. 
+The equation $\nu F = F (\nu F)$ is called the  \emph{unfolding equation of}\DIFaddbegin \DIFadd{~}\DIFaddend $\nu F$.
+The fact that $\nu F$ is  the greatest fixpoint of $F$, rewritten as \emph{for all $P \subseteq Q$,   $P \subseteq F\ P$ implies
+$P \subseteq \nu F$}, is called the \emph{coinduction principle} of\DIFaddbegin \DIFadd{~}\DIFaddend $\nu F$. \DIFaddbegin \DIFadd{Concrete examples of coinductive definitions with their unfolding equations and coinduction principles are given in the subsection following the current one.
+}\DIFaddend 
+
+We use \DIFdelbegin \DIFdel{such }\DIFdelend \DIFaddbegin \DIFadd{the }\DIFaddend principle to encode coinductive predicates and proofs in Rocq, as an alternative to the builtin coinduction of the proof assistant. The coinduction principle also enables reasoning over an alternative encoding of coinductive \textit{types} whose construction is summarized \DIFdelbegin \DIFdel{in the Appendix.
+}\DIFdelend \DIFaddbegin \DIFadd{next subsection.
+}
+
+\DIFaddend The resulting version of coinductive types is used \DIFdelbegin \DIFdel{ahead }\DIFdelend \DIFaddbegin \DIFadd{later }\DIFaddend in the paper for defining interaction trees.
+
+\DIFaddbegin \subsection{\DIFadd{Coinductive Types as Labelled Partial Containers}}
+\label{sec:lpc}
+\DIFadd{In earlier work we proposed an
+  encoding of coinductive types 
+  as completions of inductive types endowed with definition orders. The motivation is that, in Rocq, inductive types are well-supported; by contrast, everything coinductive is quite limited.
+The resulting  types are kin to (unary) }\emph{\DIFadd{containers}}\DIFadd{~\mbox{%DIFAUXCMD
+\cite{DBLP:journals/tcs/AbbottAG05}}\hskip0pt%DIFAUXCMD
+, a rich  class of types that include  all }\emph{\DIFadd{strictly positive}} \DIFadd{types built with  constants, sums, products, exponentiation by sets, and  fixpoints. 
+There are, however, differences: the main one is that our version of coinductive types are ordered, and are inhabited not only by fully defined (maximal) terms, but also by their  partially-defined approximations. 
+We recapp below the main relevant definitions from  earlier work.
+}
+
+%DIF > We use a set-theoretic presentation.
+\DIFadd{The }\emph{\DIFadd{carrier}} \DIFadd{of a function $f : X \to Y$, 
+where $Y$ contains a value $\bot$, is the pre-image by $f$ of $
+Y \setminus\{\bot \}$ and is denoted by $\floor{f}$. 
+}\begin{definition}[Finite Labelled Partial Container (FLPC)]
+  \label{def:flpc}
+  \DIFadd{Given a set $A$ of }\emph{\DIFadd{shapes}} \DIFadd{and two functions $L$ and $B$  that for each $a \in A$ produce a set $(L\ a)$ of }\emph{\DIFadd{labels}} \DIFadd{and  respectively 
+ a set $(B\ a)$ of }\emph{\DIFadd{positions}}\DIFadd{,
+ the  }\emph{\DIFadd{finite labelled partial container}} \DIFadd{(FLPC) $C^\circ$  parameterized by $A$, $L$, and $B$, is the set
+  inductively defined by the rules: $\bot \in C^\circ$, and, for all $a \in A$, $l \in L \ a$, and $f : (B \ a) \to C^\circ$
+  such that $\floor{f}$ is finite,
+  $\node^{\circ} \ a \ l \ f \in C^\circ$. 
+}\end{definition}  
+
+  \DIFadd{Intuitively, FLPCs are either leaves ($\bot$), or labelled trees of finite depth and of arbitrary-sized breadth, with only finitely many subtrees not being leaves.  
+}\begin{definition} [\DIFadd{Definition Order}]
+  \label{def:fcontord}
+  \DIFadd{The order $\preceq^\circ$ on $C^\circ$ is inductively defined by:
+  $\bot \preceq^\circ c^\circ$ for all $c^\circ \in C^\circ$,
+  and $\node^\circ \ {a} \ l \ f \preceq^\circ \node^\circ \ {a} \ l \ f'$ whenever
+  for all $b \in (B \ a)$, $f \ b \preceq^\circ f' \ b$.
+}\end{definition}  
+\DIFadd{The definition order organizes an FLPC  as a PPO $(C^\circ,\preceq^\circ,\bot)$.
+}
+
+\smallskip
+
+\begin{notation}
+\DIFadd{Assume a given FLPC $C^\circ$ parameterized by shapes $A$, labels $L$, and positions $B$, and organized as a PPO $(C^\circ,\preceq^\circ,\bot)$. For all $a \in A$, we denote by $F^\circ_{a}$
+the set $\{f^\circ : (B \ a )\to C^\circ \mid \floor{f^\circ} \ \mathit{is \ finite}\}$. The relation $\sqsubseteq_a^{\circ} $ on $F^\circ_{a}$
+denotes the pointwise order: $f^{\circ}  \sqsubseteq_a^{\circ }f'^\circ $ iff for all $b \in (B\ a) $, $f\ b \preceq^\circ f' \ b$. Let also  $\bot_a$ denote the constant function $\lambda\,\_: (B \ a) \to \bot \in F^\circ_{a}$.
+}\end{notation}
+
+\medskip
+
+\DIFadd{With the above notations, for all $a \in A$,  $(F^\circ_a, \sqsubseteq_a^{\circ}, \bot_a)$ is a PPO. Moreover, for all $a \in A$ and $l \in L \ a$,
+the functions
+$\node^\circ \ {a} \ l : F^\circ_a \to C^\circ$ are poset morphisms,
+i.e., they are monotonic: for all $f^\circ, f'^\circ \in F^\circ_a$,
+$f^\circ  \sqsubseteq_a^{\circ} f'^\circ$ implies
+$\node^\circ \ {a} \ l \ f^\circ 
+\preceq_a \node^\circ \ {a} \ l \ f^\circ$.
+}
+
+
+\medskip
+
+\DIFadd{The completion operation, seen in Section~\ref{sec:comp},  turns the PPO $(C^\circ,\preceq^\circ,\bot)$ into an ACPO
+$(C, \preceq,\bot)$, such that $(C^\circ,\preceq^\circ)$ is isomorphic to
+the poset of compacts of $(C,\preceq)$. For simplifying the presentation, herefter we usa a completion in which the isomorphism is the identity.
+ }
+
+ \DIFadd{We call }\emph{\DIFadd{Labelled Partial Containers (LPCs)}} \DIFadd{the completions of FLPCs. 
+}
+
+\smallskip
+
+    
+\begin{notation}
+\DIFadd{If   $C^\circ$ is an FLPC with shapes $A$, labels $L$, and positions $B$, and the LPC $(C,\preceq,\bot)$ is the  completion of $(C^\circ, \preceq^\circ,\bot)$, then for all $a \in A$,  we  let $F_{a}$  denote the set $(B \ a) \to C$. A relation   $\sqsubseteq_a$ on $F_a$
+is defined by $f  \sqsubseteq_a f' $ iff for all $b \in (B\ a) $, $f \ b \preceq f' \ b$. 
+}\end{notation}
+
+\medskip
+
+
+\DIFadd{Then, by the closure of ACPOs under exponentiation, $(F_a, \sqsubseteq_a,\bot_a)$ is an ACPO whose PPO of compacts is $(F^\circ_a, \sqsubseteq^\circ_{a}, \bot_a)$, which amounts to saying that $(F_a, \sqsubseteq_a,\bot_a)$  is a completion of $(F^\circ_a, \sqsubseteq^\circ_{a}, \bot_a)$. Hence, from each monotonic 
+function $\node^\circ \ {a} \ l : F^\circ_{a} \to C^\circ$ one obtains,
+by function-completion, a unique continuous function $\node \ {a} \ l : F_a \to C$
+satisfying $\node \ a \ l \ f^\circ_{a} = \node^\circ \ a \ l \ f^\circ_{a}$ for all
+$f^\circ_{a} \in  F^\circ_a$. Moreover, the functions $\node^\circ \ a \ l$ behave as constructors
+for $C$, which, in turn, behaves like  a coinductive type:
+}
+
+
+\begin{itemize}
+\item  \DIFadd{for all $c \in C$, $c =\bot$ or (exclusively) there exist unique $a\in A$, $l \in L \ a$ and $f \in F_a$ such that $c = \node \ a \ l \ f$;
+}
+
+
+\item \DIFadd{using Knaster Tarski's fixpoint theorem and associated notions (cf.\ Section~\ref{sec:tarski}) we coinductively define a relation %DIF >  \emph{bisimulation relation} 
+$\precsim \;\subseteq C \times C$, whose unfolding equation states that $ c \precsim c' $ iff
+ $c = \bot$ or there exist $a\in A$,  $l \in L \ a$  and $f,f'\in F_a$ such that $c = \node \ a \ l \ f$, $c' = \node \ a \ l \ f'$ and, for all $b \in (B\ a), (f \ b)  \precsim  (f'  \ b)$. Moreover, we prove that 
+ $\precsim$ coincides with the definition order $\preceq$;
+}
+
+
+\item \DIFadd{the order $\precsim$ gives rise to a }\emph{\DIFadd{bisimulation relation}} \DIFadd{$\approx\;\subseteq C \times C$, defined by $t \approx t'$  iff $t\precsim t'$ and $t' \precsim t$, whose }\emph{\DIFadd{unfolding equation}} \DIFadd{states that $ c \approx c' $ iff
+ $c = c' = \bot$ or there exist $a\in A$,  $l \in L \ a$  and $f,f'\in F_a$ such that $c = \node \ a \ l \ f$, $c' = \node \ a \ l \ f'$ and, for all $b \in (B\ a), (f \ b)  \approx (f'  \ b)$;
+}
+
+
+ \item  \DIFadd{bisimulation coincides with equality:  to prove $c = c'$ one can equivalently prove $c \approx  c'$:
+ }
+
+ \item \DIFadd{the bisimulation relation satisfies the following }\emph{\DIFadd{coinduction principle}}\DIFadd{: in order to prove $c \approx  c'$, find $R \subseteq C\times C$ with $(c,c') \in R$ and prove  that for all $(u,v) \in R$, $u = v =  \bot$ or $u= \node \ a \ l \ f$, $v = \node \ a \ l \ f'$ for some $a \in A$, $l \in L \ a$ and $f,f' \in F_a$ such that for all $b \in (B \ a)$, $((f \ b),(f'  \ b)) \in R$.
+}
+
+\end{itemize}
+
+
+\DIFaddend \section{\DIFdelbegin \DIFdel{CPO-Monads}\DIFdelend \DIFaddbegin \DIFadd{CPO-valued Monads}\DIFaddend }
+%\vlad{Je pense que les CPO-monades méritent leur propre section}
+\label{sec:monads}
+%\vlad{je garderais juste CPO-monad}
+%\subsubsection{CPO-monad}
+A \textit{\DIFdelbegin \DIFdel{CPO-monad}\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad}\DIFaddend } is a monadic structure whose values are organized as a CPO. Hence 
+\DIFdelbegin \DIFdel{CPO-monads }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monads }\DIFaddend contain an undefined value $\bot$ and may contain partially and/or fully defined values. All the monadic structures occurring in this paper, including interaction trees, are \DIFdelbegin \DIFdel{CPO-monads. }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monads. We note that similar notions, with variations (strictness of $\bind$, $\omega$-CPOs instead of CPOs,\ldots) have recently been used ~\mbox{%DIFAUXCMD
+\cite{DBLP:conf/ecoop/DagninoGZ25,DBLP:conf/esop/GavazzoTV24,DBLP:journals/pacmpl/Kavvos25}}\hskip0pt%DIFAUXCMD
+.
+}\DIFaddend 
+
+\begin{definition}
+\label{def:cpo_monad}
+A \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend is a structure $(M, \ret, \bind)$ where
+$M: \Set \to \CPO$ is a functor from sets to CPOs, and,
+for each set $X$ and $Y$,
+$\ret_X: X \to M \ X$ and
+$\bind_{X,Y}: M \ X \to (X \to M \ Y) \to M \ Y$ are functions such that,
+%$\bind$ is continuous in each of its arguments and, 
+with the  notation
+$
+\mdo{x \leftarrow m; \; m'} \triangleq \bind_{X,Y}\, m\, (\lambda x.\, m')
+$:
+\begin{itemize}
+
+\item $\forall X \; Y \; (k: X \to M \ Y),\ \lambda m.\,\mdo{x \leftarrow m; k\, x}$ is continuous as a function between $M \ X$ and $ M \ Y$;
+
+\item $\forall X \; Y \; (m: M \ X),\ \lambda k.\,\mdo{x \leftarrow m; k\, x}$ is continuous as a function  between $(Y \to M \ X)$ \footnote{here we use the fact that CPOs are closed under exponentiation with a set.} and $ M \ Y$.
+
+    
+\item $\ret$ and $\bind$ satisfy the standard monadic laws:
+\begin{itemize}
+
+\item $\forall X \; (m: M\ X),\; \mdo{x \leftarrow m; \; \ret\, x} = m$
+
+\item $\forall X \; Y \; (x: X) (f: X \to M\ Y),\ \mdo{x' \leftarrow \ret_X \, x; \; f \, x'} = f\, x$
+
+\item
+$
+\forall X \; Y \; Z \; (m: M\ X) (f: X \to M\ Y) (g: Y \to M\ Z),\\
+\mdo{y \leftarrow (\mdo{x \leftarrow m; \; f\, x}); \; g\, y} = \mdo{x \leftarrow m; \; \mdo{y \leftarrow f\, x; \; g\, y}}$
+\end{itemize}
+\end{itemize}
+\end{definition}
+
+\begin{remark}
+\DIFdelbegin \DIFdel{CPO-monads }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monads }\DIFaddend diverge from the usual definition of monads: their functors are not endofunctors, but functors from sets to CPOs\footnote{the effect of the functor on morphisms: by the continuity 
+of $\bind$ in its first argument, every function $f:X  \to Y$ is mapped by the functor $M$ to $M \ f :=
+\lambda\,m \Rightarrow \mdo \ x \leftarrow m\;; \ret \ (f \ x)$, which \DIFaddbegin \DIFadd{is }\DIFaddend a  continuous function from $M \ X$ to $M \ Y$.}. Attempts to cast our definition in the proper categorical definition of monads, i.e., requiring endofunctors between CPOs, \DIFdelbegin \DIFdel{requires }\DIFdelend \DIFaddbegin \DIFadd{results in }\DIFaddend more implementation work (\DIFdelbegin \DIFdel{more }\DIFdelend complications due to dependent types, more continuity proofs, \ldots) without much practical benefit. Hence we \DIFdelbegin \DIFdel{choose the above hybrid definition of CPO-monads}\DIFdelend \DIFaddbegin \DIFadd{pragmatically choose the  hybrid notion of CPO-valued monads}\DIFaddend . 
+\end{remark} 
+\begin{notation}
+    For sets $X$ and $Y$, $X+Y$ denotes their disjoint sum, with injections 
+    $\inl : X \to X+Y$ and $\inr : Y \to X + Y$. $\mathbf{1}$ denotes the unit 
+    set, with exactly one element, $\ttt$.
+\end{notation}
+\begin{example}
+\label{ex:while}
+Before we give examples of \DIFdelbegin \DIFdel{CPO-monads }\DIFdelend \DIFaddbegin \DIFadd{CPO-vaued monads }\DIFaddend we show how a notion of while-loop can be defined at an abstract level, independently of any programming language. 
+
+We start by defining an \emph{iterator}. For any set $Y$,  consider the functional
+$
+F_Y : M(\mathbf{1} + Y) \to M Y \to M Y
+$
+where:% for $m \in M(1 + Y)$ and $rec \in M Y$:
+$$
+F_Y \ m \ rec = \mdo{r \leftarrow m; 
+\begin{cases}
+rec & \text{if } r = \inl \ \ttt \\
+\ret \ y & \text{if } r = \inr \ y
+\end{cases}}
+$$
+%
+One can prove using the techniques presented in Section~\ref{sec:kleene} that for all $Y$ and $m \in  M(\textbf{1} + Y)$, $(F_Y \ m):  M Y \to M\ Y$ is continuous.
+By Kleene’s fixpoint theorem we obtain the  fixpoint equation
+$$
+\mu (F_Y\ m) = \mdo{r \leftarrow m;
+\begin{cases}
+\mu (F_Y \ m) & \text{if } r = \inl \ \ttt \\
+\ret\ y\  & \text{if } r = \inr \ y
+\end{cases}}
+$$
+%
+ In particular a while-loop  is defined as least fixpoint of $F_Y \ m$ for certain $Y,m$,
+% $$
+% \while \ \mathit{cond}  \ \mathit{body} = \mu (F_\mathbf{1}
+% \left( \mdo{b \leftarrow \mathit{cond};
+% \begin{cases}
+% \mathit{body}; \ret \ (\inl \ \ttt) & \text{if } b = \true \\
+% \ret \ (\inr  \ \ttt) & \text{if } b = \false
+% \end{cases}}
+% \right)
+% $$
+and satisfies the equation
+$$
+\while \ cond \ body = \mdo{b \leftarrow cond;
+\begin{cases}
+body; \while \ cond \ body\  & \text{if } b = \true \\
+\ret \ \ttt & \text{if } b = \false
+\end{cases}}
+$$
+\end{example}
+
+%\vlad{add examples: StateT and Probability, which we use in examples.}
+We now give some examples of \DIFdelbegin \DIFdel{CPO-monads }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monads }\DIFaddend that we use hereafter in the paper. 
+\DIFdelbegin %DIFDELCMD < \begin{example}[The option CPO-monad] %%%
+\DIFdelend \DIFaddbegin \begin{example}[The option CPO-valued monad] \DIFaddend This monad  consists of:
+\begin{itemize}
+\item the functor $\mathit{option}$ maps
+any set $X$ to the flat CPO
+$X \cup \{\bot\}$\DIFdelbegin \footnote{\DIFdel{where $\bot \notin X$ is the least element in the CPO, and elements of $X$ are not comparable to each other}}%DIFAUXCMD
+\addtocounter{footnote}{-1}%DIFAUXCMD
+\DIFdelend ;
+\item for all sets $X$ and $x \in X$, $\ret \ x = x$;
+\item $\mdo x \leftarrow m; \, f \ x$ is $\bot$ if $x =\bot$ and $f \ x$ otherwise.
+\end{itemize}
+The continuity requirements of a CPO-monad
+are proved using the techniques from Section~\ref{sec:kleene}.
+\end{example}
+
+\DIFdelbegin %DIFDELCMD < \begin{example}[The continuation CPO-monad]
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \begin{example}[The continuation CPO-valued monad]
+\DIFaddend The continuation monad $(\cont, \ret, \bind)$ models the concept of ``the rest of the computation'' (the so-called continuation).
+%We define it because we use it for encoding a probability monad, following~\cite{Audebaud09}.
+The continuation monad parameterized by a CPO~$R$ \DIFaddbegin \DIFadd{of "return values" }\DIFaddend is defined as follows:
+\begin{itemize}
+
+\item the functor $\cont_R$ maps each set $X$ to the CPO of continuous functions from $X \to R$ to $R$ that take as input a continuation and yields a final result. Intuitively, they encapsulate a value not as a concrete result, but as a suspended computation awaiting its future.
+
+\item $\ret \; x$ is defined as $\lambda k.  \ k \; x$. It injects a value $x$ into the continuation monad. Conceptually, it creates a suspended computation that, when \DIFdelbegin \DIFdel{resumed by }\DIFdelend \DIFaddbegin \DIFadd{given }\DIFaddend a continuation $k$, amounts to  applying $k$ to $x$. 
+
+\item $\mdo{x \leftarrow m; \; f \; x}$ is defined as $\lambda k.\ m \; (\lambda x. \ f\;x \ k)$. It enables the composition of two continuation-based computations where the second is dependent on the result of the first. The operation $\mdo{x \leftarrow m; \; f \; x}$ can be understood as follows: it takes an initial computation $m$ and a function $f$ that will generate a subsequent computation based on $m$'s output. The result of this is a composite continuation. When this composite continuation is invoked with a final continuation $k$, it first executes $m$, but not with the final continuation $k$. Instead, it executes $m$ with a new intermediate continuation. This intermediate continuation is a function that takes the future result $x$ from $m$, applies $f$ to it to generate the next computation $f \; x$, and then launches $f \; x$ with the original final continuation $k$.
+\end{itemize}
+We discharge the continuity requirements of CPO-monads by applying the techniques from Section~\ref{sec:kleene}.
+\end{example}
+
+\DIFdelbegin %DIFDELCMD < \begin{example}[The probability CPO-monad]
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \begin{example}[The probability CPO-valued monad]
+\DIFaddend \label{ex:prob}
+\DIFdelbegin \DIFdel{The probability CPO-monad is instantiated from the continuation CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{We instantiate the continuation CPO-valued monad }\DIFaddend by fixing the result type $R$ to be the CPO $[0,1]$ under its standard linear order~\cite{Audebaud09}.
+%
+We equip this monad with a primitive $\flip$, representing a Bernoulli trial with a certain success probability. This is realized by defining $\flip \; p$ as the continuation $\lambda k . \; p \; (k \; \true) + (1-p) \; (k \; \false)$. This definition computes the expected value of the continuation $k$ by taking a weighted average of its application to $\true$ and $\false$, thereby encoding the specified probability distribution.
+%
+From this primitive, more complex probabilistic constructs can be derived. For instance, it is straightforward to define a choice function that selects between two monadic computations based on the outcome of a flip. Furthermore, one can construct a recursive function that induces a uniform distribution over a given list of values.
+\end{example}
+
+Next, we define the state \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend transformer.
+A \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend transformer is defined to augment an existing \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend with a new effect, producing another \DIFdelbegin \DIFdel{CPO-monad}\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad}\DIFaddend . This structure also provides a method to lift operations from the original monad into the augmented one. For example, we shall be using the state monad transformer, presented below, in combination with the \DIFdelbegin \DIFdel{continuation }\DIFdelend \DIFaddbegin \DIFadd{probability }\DIFaddend monad from Example~\ref{ex:prob}.
+
+\DIFdelbegin %DIFDELCMD < \begin{example}[The state CPO-monad transformer]
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \begin{example}[The state CPO-valued monad transformer]
+\DIFaddend \label{ex:statet}
+Given a \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend $(M, \ret_M, \bind_M)$, the state \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend transformer parameterized by a set $S$ \DIFdelbegin \DIFdel{ff }\DIFdelend \DIFaddbegin \DIFadd{of }\DIFaddend states constructs a new \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend $(\statet_S^M, \ret, \bind)$ as follows:
+\begin{itemize}
+
+\item
+$\statet_S^M \; X$ maps a set $X$ \DIFdelbegin \DIFdel{the the }\DIFdelend \DIFaddbegin \DIFadd{to the }\DIFaddend CPO $M(X\times S)$.
+
+\item
+$\ret \; x$ is defined as $\lambda s . \; \ret_M (x, s)$. It produces a stateful computation that leaves the state unchanged and yields the value $x$ inside the underlying monad $M$.
+
+\item
+$\mdo{x \leftarrow m; \; f \; x}$ is defined as $\lambda s . \; \mdo{(x, s') \leftarrow m \; s; \; f \; x \; s'}
+$. This operation sequences two stateful computations, threading the state through both while remaining inside the context of the base monad $M$.
+
+\end{itemize}
+This \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend transformer is equipped with two fundamental primitives, $\get$ and $\sput$, which provide access to the state:
+\begin{itemize}
+\item
+The $\get$ primitive retrieves the current state. It is defined as $\lambda s . \; \ret_M (s, s)$.
+%
+This operation takes a state $s$ and returns a computation in $M$ that produces the pair $(s, s)$, thereby yielding the current state value while leaving the state itself unchanged.
+
+\item
+The $\sput \; s'$ primitive updates the state to a new value $s'$. It is defined as $\lambda s . \; \ret_M (\ttt, s')$.
+%
+This operation ignores the incoming state $s$ and returns a computation that produces the pair $(\ttt, s')$. This signifies that the operation's result is the unit value $\ttt$ (a placeholder indicating no meaningful result), and the state is updated to $s'$.
+
+\end{itemize}
+As usual, we discharge the continuity requirements \DIFdelbegin \DIFdel{of CPO }\DIFdelend monads by applying the techniques from Section~\ref{sec:kleene}.
+\end{example}
+
+By instantiating the state \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend transformer parameterized by state-set $S$ with the option monad we obtain 
+\DIFdelbegin \DIFdel{the state-CPO monad over states $S$}\DIFdelend \DIFaddbegin \DIFadd{a CPO-valued  monadc combining state and option effects}\DIFaddend ; its functor 
+is $\mathit{State}_S : X \to (X \times S) \cup\{\bot\}$. Likewise, by instantiating the state \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend transformer with the probability \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend we obtain a \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend combining state and probability \DIFaddbegin \DIFadd{effects}\DIFaddend .
+\section{Interaction Trees}
+\label{sec:itree}
+We now focus on interaction trees: their definition and basic properties, and 
+their monadic structure.
+\subsection{Interaction Trees: Definition and Basic Properties}
+\label{sec:itreecont}
+
+We  define interaction trees \DIFdelbegin \DIFdel{by means of }\emph{\DIFdel{containers}}%DIFAUXCMD
+\DIFdel{; the details of the encoding are in the Appendix. }\DIFdelend \DIFaddbegin \DIFadd{as instances of Labelled Partial Containers (cf. Section~\ref{sec:lpc}. This provides interaction trees with a coinductive structure and order relation, and a bisimulation relation equivalent to equality.
+}\DIFaddend The encoding is \DIFdelbegin \DIFdel{transparent, hence the details can be skipped.
+What the user ``sees}\DIFdelend \DIFaddbegin \DIFadd{quite involved but in practice (i.e., in Rocq) it is hidden: users  manipulate interaction trees without knowing how they are encoded. We start with }\emph{\DIFadd{finite}} \DIFadd{interaction trees and their encoding as FLPCs, and then we obtain the general  interaction trees using completion.
+}
+
+\begin{definition}[Finite Interaction Tree]
+\DIFadd{A }\emph{\DIFadd{finite interaction tree}} \DIFadd{$\itree^\circ \ F \ X$ parameterized by a partial function $F : \Set \to \Set$ (the }\emph{\DIFadd{effect signature }}\DIFadd{) and a set $X$ is inductively defined by the rules 
+}\begin{itemize}
+\item \DIFadd{$\bot \in \, \itree^\circ \ F \ X$;
+}\item \DIFadd{for all $x \in X$, $\pure_{X}^\circ \ x \in \,\itree^\circ \  F \ X$;
+}\item \DIFadd{for all $Y \in \Set$, $\mathit{fy} \in F\ Y$, and $k : Y \to \itree^\circ \ F \ X$
+such that $\floor{k}$ is finite,
+ $\impure_{Y}^\circ \ \mathit{fy} \ k \in \, \itree^\circ \ F \ X$.
+}\end{itemize}
+\end{definition}
+
+\begin{remark}[Size Issue]
+\DIFadd{Although we speak informally of $\Set$ and ``partial functions}\DIFaddend " \DIFdelbegin \DIFdel{is the following}\DIFdelend \DIFaddbegin \DIFadd{from $\Set$ to $\Set$, we implicitly work relative to a suitable Grothendieck universe (or a hierarchy of universes) to avoid size issues. This is handled formally in our Rocq development via Rocq's template polymorphism (universe polymorphism), which manages universe levels precisely. The mathematical presentation suppresses these universe annotations to highlight the conceptual structure rather than the foundational bookkeeping.
+}\end{remark}
+
+\DIFadd{Next, we identify the instance of FLPC (cf.~Def.~\ref{def:flpc}) that 
+encodes finite interaction trees:
+}
+
+\begin{definition}
+\DIFadd{For  $F : \Set \to \Set$ and $X \in \Set$,  we define an FLPC
+${\cal L}^\circ \ F \ X$
+with the following parameters:
+}\begin{itemize}
+\item \DIFadd{the of shapes set $A$  is the disjoint union
+$\mathbf{1} + \Set$;
+}\item  \DIFadd{$B: A \to \Set$  is defined by 
+$B \ (\inl \ \ttt) = \emptyset$ and $B \ (\inr \ Y) = Y$ for all $Y \in \Set$;
+}\item \DIFadd{$L : A \to \Set$  is defined by
+$L \   (\inl \ \ttt)  = X$ and $L \ (\inr \ Y)  = F \ Y$  for all $Y \in \Set$.
+}\end{itemize}
+\DIFadd{The constructors of $\itree^\circ \ F \ X $ are encoded as using the constructors of 
+${\cal L}^\circ \ F \ X$ as follows:
+}\begin{itemize}
+\item \DIFadd{$\bot \in \itree^\circ \ F \ X $ is encoded by $\bot \in {\cal L}^\circ \ F \ X$;
+}\item \DIFadd{for all $x \in X$, $\pure_{X}^\circ \ x$  is encoded by $\node^\circ  \ (\inl \ \ttt) \ x \ (\lambda\,\_:\emptyset  \to \ X)$, where $\lambda\,\_:\emptyset  \to \ X$ is the unique element of\,
+$\emptyset \to X$;
+}\item \DIFadd{for all $Y \in \Set$, $fy \in F \ Y$ and $k \in Y \to \itree^\circ \ F \ X$ with 
+$\floor{k}$ finite, $\impure_{Y}^\circ \ \fy \ k$ is encoded by $\node^\circ  \ (\inr \ Y) \ \fy  \ k$}\DIFaddend . 
+\DIFaddbegin \end{itemize}
+\end{definition}
+\DIFadd{By applying completion to ${\cal L}^\circ \ F \ X$ with its definition order, we obtain the LPC ${\cal L}\ F \ X$. The  encodings of the functions $\impure_{Y}^\circ \ \fy \ k$ are monotonic in $k$ and are completed to functions  $\impure_{Y} \ \fy \ k$ continuous in $k$. The functions $\pure_{X}^\circ$ are unchanged but, for notation consistency, are renamed  $\pure_{X}$.
+}\DIFaddend 
+
+
+\begin{definition}[Interaction Trees]
+\label{def:itree}
+Given
+a partial  function $F : \Set \to \Set$  \DIFdelbegin \DIFdel{(called the }\emph{\DIFdel{effect signature}}%DIFAUXCMD
+\DIFdel{) }\DIFdelend and a set $X$, \DIFdelbegin \DIFdel{the set }\DIFdelend $\itree \ F \ X$ is
+ \DIFdelbegin \DIFdel{coinductively defined as : }\DIFdelend \DIFaddbegin \DIFadd{defined as ${\cal L}\ F \ X$.
+}\end{definition}
+
+\begin{remark}
+\DIFadd{Thanks to the general properties of LPCs (cf. Section~\ref{sec:lpc}), }\DIFaddend for all $t \in \itree \ F \ X$, $t =\bot$ or (exclusively) there exists a unique 
+ $x \in X$ such that $t = \pure_{X} \ x$, or (exclusively) there exist unique 
+ $Y \in \Set$, $\fy \in F \ Y$, and $k : Y \to \itree \ F \ X$ such that $t = \impure_Y\ \fy \ k$.
+\DIFdelbegin %DIFDELCMD < \end{definition}
+%DIFDELCMD < 
+
+%DIFDELCMD < \begin{remark}
+%DIFDELCMD < %%%
+\DIFdel{We emphasize that the coinduction in Definition \ref{def:itree} is  an artifact of our encoding.
+In particular, it is }\emph{\DIFdel{not}} %DIFAUXCMD
+\DIFdel{the builtin coinduction of Rocq.
+The definition }\DIFdelend \DIFaddbegin \DIFadd{This }\DIFaddend can be understood as follows: $\itree \ F \ X$ is a set of labelled trees of arbitrary breadth and possibly infinite depth, whose leaves are either $\bot$ or $\pure_{X} \ x$ for some $x \in X$,
+and nodes are of the form $\impure_Y \ \fy \ k $ for $Y\in \Set$, where $\fy\in F \ Y$ is the node's label and $k: Y \to \itree \ F \ X$ defines  the set of subtrees (of cardinality $\mid Y \mid$) of the node. Infinite depth is obtained by nesting the $\impure$ constructor a countably infinite number of times. 
+\DIFdelbegin %DIFDELCMD < \end{remark}
+%DIFDELCMD < %%%
+\DIFdelend 
+
+\DIFdelbegin \DIFdel{Interaction trees }\DIFdelend \DIFaddbegin \DIFadd{The encoding of interaction trees as LPCs ensures that $(\itree \ F \ X,\preceq,\bot)$ is an ACPO, where $\preceq$ is the completion of the definition order $\preceq^\circ$ }\DIFaddend of \DIFdelbegin \DIFdel{a given effect signature are ordered according to the following relation }\DIFdelend \DIFaddbegin \DIFadd{${\cal L}^\circ \ F \ X$.
+}\end{remark}
+
+ \DIFadd{We now introduce a coinductively defined relation $\precsim$}\DIFaddend :
+
+\DIFdelbegin %DIFDELCMD < \begin{definition}[order]
+%DIFDELCMD < \label{def:coind}
+%DIFDELCMD < %%%
+\DIFdelend %DIF > The completion $\preceq$ of the definition order $\preceq^\circ$ over
+%DIF > $\itree^\circ \ F \ X$ is proved to be equivalent to a coinductively defined 
+%DIF > relation:
+\DIFaddbegin \begin{definition}
+\label{def:coindr}
+\DIFaddend For all $X \in \Set$, the  \DIFdelbegin \DIFdel{order }\DIFdelend relation $\precsim\;\subseteq  \itree \ F \ X \times  \itree \ F \ X$ 
+is coinductively defined as follows:
+\DIFdelbegin \DIFdel{$t \precsim_X t'$ }\DIFdelend \DIFaddbegin \DIFadd{$t \precsim t'$ }\DIFaddend iff either
+ $t = \bot$, or $t = t' = \pure_{X} \ x$ for  some $x \in X$, or there exist $Y \in \Set$,  $\fy \in F \ Y$, and $k,k' :  Y \to \itree \ F \ X$ such that $t  = \impure_Y  \ \fy \ k \ $, $t' = \impure_Y \ \fy \ k'$ and for all $y \in Y, (k \ y)  \precsim (k'  \ y)$.
+ \end{definition}
+
+\DIFdelbegin %DIFDELCMD < \begin{lemma}
+%DIFDELCMD < %%%
+\DIFdel{With the order }\DIFdelend \DIFaddbegin \DIFadd{General properties of LPCs (cf. Section~\ref{sec:lpc}) imply that  }\DIFaddend $\precsim$ from Definition~\DIFdelbegin \DIFdel{\ref{def:coind}, $(\itree \ F \ X,\preceq,\bot)$ is an ACPO.
+}%DIFDELCMD < \end{lemma}
+%DIFDELCMD <  \begin{remark}
+%DIFDELCMD < %%%
+\DIFdel{The coinductive definition of orderis based on a corollary to the Knaster-Tarski  theorem
+(cf.
+\  section~\ref{sec:tarski}). Again, this is not the builtin coinduction of Rocq.
+ }%DIFDELCMD < \end{remark}
+%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdel{The reflexive closure of the }\DIFdelend \DIFaddbegin \DIFadd{\ref{def:coindr} is equal to  
+ $\preceq$: in particular, $\precsim$ is an order.
+%DIF > equivalent and $(\itree \ F \ X,\preceq,\bot)$ is an ACPO
+%DIF > (Algebraic CPO).
+ %DIF > \begin{remark}
+%DIF > The coinductive definition of order is based on a corollary to the Knaster-Tarski  theorem
+%DIF > (cf.\  section~\ref{sec:tarski}). Again, this is not the builtin coinduction of Rocq.
+%DIF >  \end{remark}
+The }\DIFaddend $\precsim$  \DIFdelbegin \DIFdel{defines a bisimulation relationon interaction trees}\DIFdelend \DIFaddbegin \DIFadd{order then induces an equivalence relation}\DIFaddend : 
+
+
+\begin{definition}[Bisimulation]
+\label{def:coind}
+The bisimulation relation $\approx\;\subseteq  \itree \ F \ X \times  \itree \ F \ X$ 
+is defined by $t \approx t'$ iff $t \precsim t' \wedge t' \precsim t$.
+ \end{definition}
+ \DIFaddbegin \DIFadd{Since $\precsim$ is an order, we  obtain by reflexivity and antisymmetry:
+}\DIFaddend 
+
+ \begin{lemma}
+ \label{lem:eqcoind}
+ Equality on interaction trees coincides with bisimulation:  $t = t'$ iff $t \approx  t'$.
+ \end{lemma}
+%DIF < \begin{remark}
+%DIF < The equivalence between equality and bisimulation is a proved result. %based from standard postulates of mathematics
+%DIF < \footnote{All available from Rocq's standard library: classical logic, proof irrelevance, a version of Hilbert's choice, and functional and propositional extensionality.}. 
+%DIF < This is in contrast to Rocq's builtin coinduction, where the said equivalence has to be stated by a specific axiom.
+%DIF < \end{remark}
+\DIFdelbegin %DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdel{In order to prove equality of interaction trees we use Lemma~\ref{lem:eqcoind} together with the following one}\DIFdelend \DIFaddbegin \DIFadd{Thanks to the general properties of LPCs (cf. \ Section~\ref{sec:lpc}) we also obtain the following result, which, in combination with Lemma  \ref{lem:eqcoind},
+ is used for proving equalities of interaction trees}\DIFaddend :
+
+
+ \begin{lemma}[Coinduction Principle for Bisimulation]
+ \label{lem:coind}
+ Given $t,t' \in \itree \ F \ X$, in order to prove $t \approx  t'$  it is enough  
+ to find $R \subseteq \itree \ F \ X \times  \itree \ F \ X $ with $(t,t') \in R$ and prove  that for all $(u,v) \in R$, $u = v =  \bot$ or 
+ $u = v = \pure \ x$ for some $x \in X$, or $u  = \impure_Y  \ \fy \ k $, $t' = \impure_Y \ \fy \ k'$ for some  $Y \in \Set$, $\fy \in F \ Y$, and $k,k' :  Y \to \itree \ F \ X$, 
+ such  that  for all $y \in Y, ((k \ y), (k'  \ y)) \in R$.
+\end{lemma}
+
+
+We now give two examples of effect signatures for interaction trees that are used ahead in the paper. Remember that  interaction trees  \DIFdelbegin \DIFdel{contain but }\DIFdelend do not interpret their effects.
+
+
+\begin{example}[Probability effect signature]
+\label{ex:prob_effect}
+The signature of probabilistic effects is defined by a partial function  $\mathit{Prob} : \Set \to \Set$  defined only on Booleans:
+\DIFdelbegin \DIFdel{$\mathit{Prob} \; \mathbb{B} \; = \; \bigcup_{p \in [0,1] } \; \{\flipeff \; (p)\}$}\DIFdelend \DIFaddbegin \DIFadd{$\mathit{Prob} \; \mathbb{B} \; = \; \bigcup_{p \in [0,1] } \; \{\flipeff \; p\}$}\DIFaddend .
+%
+This defines an interface for probabilistic computations: the only  primitive effect is $\flipeff \; p$ and represents a probabilistic choice.
+%
+The interaction trees with effect signature  $\mathit{Prob}$  can thus represent programs that make repeated probabilistic choices, branching according to the outcomes of these choices.
+\end{example}
+
+\begin{example}[State effect signature]
+\label{ex:state_effect}
+The signature of state-manipulating effects over a set $S$ of states  is defined by a partial function $\mathit{State}_S : \Set \to \Set$, defined only on the sets $S$ and $\mathbf{1} $ by:
+$$
+\begin{array}{l}
+\mathit{State_S} \; S \;\; = \;\; \{ \geteff \} \\
+\mathit{State_S} \; \mathbf{1} \;\; = \;\; \bigcup_{s \in S } \; \{\sputeff \; s \} %\\
+
+\end{array}
+$$
+%
+This defines the interface for stateful computations. %The primitive effects are: $\geteff$, for reading from the current state; and $\sputeff \; s$ for setting the state to $s$.
+The corresponding interaction tree can thus represent programs that interact with a mutable state cell by reading from and writing to it over the course of their execution.
+\end{example}
+
+The following function takes an effect $\fy$ of type $F \; Y$ turns it into an elementary interaction tree:
+\begin{definition}[Trigger]
+\label{def:trigger}
+$$
+\trigger \; \fy \;\; = \;\; \impure_Y \; \fy \; \pure_Y.
+$$
+\end{definition}
+%
+Intuitively, $\trigger$ is the most basic way to inject a single, primitive effect into an interaction tree for the corresponding effect.
+It takes an uninterpreted effect $\fy$ (like $\flipeff \; p$ or $\geteff$) and wraps it into an interaction tree. The resulting tree is a single effect node whose immediate continuation is $\pure$.
+
+ Interaction trees have one additional primitive: $\fold$, which is mainly used  for interpreting the effects contained in a tree
+ and accumulating them into a single value. It is presented in the next section because its definition shares some features with the $\bind$ connector, part of the \DIFdelbegin \DIFdel{CPO monads }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend structure of interaction trees.
+ \DIFaddbegin 
+
+ \DIFaddend \subsection{Interaction Trees as \DIFdelbegin \DIFdel{CPO-monads}\DIFdelend \DIFaddbegin \DIFadd{CPO-valued Monads}\DIFaddend }
+ We now show that interaction trees are instances of \DIFdelbegin \DIFdel{CPO-monads (cf.~}\DIFdelend \DIFaddbegin \DIFadd{the CPO-valued monads from }\DIFaddend Definition~\ref{def:cpo_monad}\DIFdelbegin \DIFdel{)}\DIFdelend .
+ We start by defining \DIFdelbegin \DIFdel{the }\DIFdelend $\ret$ and $\bind$  \DIFdelbegin \DIFdel{connectors }\DIFdelend and prove the continuity of $\bind$. Specifically, $\bind$ is a corecursive function, defined as the least fixpoint of its continuous functional. The monad laws are proved using the coinduction principle for interaction trees (cf.~Lemma~\ref{lem:coind}). Thanks to the equivalence between equality and bisimulation from Lemma~\ref{lem:eqcoind}, the monad laws are Rocq equalities\footnote{This in contrast to \cite{itree19}, where monad laws only hold up to a certain \DIFdelbegin \textit{\DIFdel{weak bisimulation}}%DIFAUXCMD
+\DIFdelend \DIFaddbegin \DIFadd{weak bisimulation}\DIFaddend .}. 
+
+ Then, we define a $\fold$ function for interaction trees, also as the least fixpoint of its continuous functional, and prove its continuity. $\fold$ is used, among others, for traversing interaction trees while  interpreting and accumulating the effects therein, which endows interaction trees with \textit{denotations}.
+
+ The section continues with \DIFdelbegin \DIFdel{the definition of the coproduct  and of 
+ equivalences for interaction trees. This enables us to prove program equivalences,  illustrated on examples in the next section}\DIFdelend \DIFaddbegin \DIFadd{our definition of program equivalence and its correctness with respect to denotations}\DIFaddend .
+
+ \subsubsection{Ret, Bind, and Monadic Laws}
+ \label{sec:fbind}
+ For interaction trees parameterized by an effect signature \DIFdelbegin \DIFdel{$F : \Set \to \Set$
+ }\DIFdelend \DIFaddbegin \DIFadd{$F$
+ }\DIFaddend and a set $X$, we define the monadic elementary computation $\ret_X : X \to \itree \ F \ X$  by $\ret_X = \pure_X$. For the sequencing of computations
+ $\bind : \itree \ F \ X \to (X \to \itree \ F \ Y) \to \itree \ F \ Y$, we first identify its expected properties:
+ \begin{itemize}
+
+ \item for all $f : X \to \itree \ F \ Y$, $\bind \ \bot \ f = \bot$ ;
+ \item for all $x \in X$ and $f : X \to \itree \ F \ Y$, 
+ $\bind \ (\ret_X\ x) \ f =  f \ x$;
+ \item for all $Z  \in \Set$, $\fz \in F \ Z$, $k : Z \to \itree \ F \ X$,
+ and  $f : X \to \itree \ F \ Y$,
+ $\bind \ (\impure_Z \ \fz \ k) \ f $ = $\impure_Z  \ \fz  \ (\lambda\,z. \ \bind \ (k \ z) \ f)$.
+ \end{itemize}
+ The first \DIFdelbegin \DIFdel{identity }\DIFdelend \DIFaddbegin \DIFadd{property }\DIFaddend states that sequencing an undefined computation with anything produces an undefined computation; the second \DIFdelbegin \DIFdel{identity }\DIFdelend \DIFaddbegin \DIFadd{property }\DIFaddend is one of the monad laws (left neutrality of $\ret$ w.r.t.\ $\bind$); and the third \DIFdelbegin \DIFdel{identity }\DIFdelend \DIFaddbegin \DIFadd{property }\DIFaddend defines
+ $\bind$ in terms of itself.
+ \DIFdelbegin \DIFdel{If interaction trees were defined using the builtin coinduction of Rocq, one could define $\bind$ using a Rocq corecursive function %DIF < (a \textit{CoFixpoint})
+ that amounts to stating the three above  identities. But interaction trees are not defined using the coinduction of Rocq. Hence, in }\DIFdelend %DIF >  If interaction trees were defined using the builtin coinduction of Rocq, one could define $\bind$ using a Rocq corecursive function %(a \textit{CoFixpoint})
+ %DIF >  that amounts to stating the three above  identities. But interaction trees are not defined using the coinduction of Rocq. Hence, 
+ \DIFaddbegin \DIFadd{In }\DIFaddend order to define $\bind$ \DIFdelbegin \DIFdel{, }\DIFdelend we use Kleene's fixpoint theorem.
+ \DIFdelbegin %DIFDELCMD < 
+
+%DIFDELCMD <  %%%
+\DIFdelend Since Kleene's theorem can only define functions of one argument, but $\bind$ has two arguments, we shall first define its \emph{uncurried} version $\widehat{bind} : 
+ (\itree \ F \ X) \times (X \to \itree \ F \ Y) \to \itree \ F \ Y$. The corresponding functional $\widehat{\fbind}$ for effect signature $F$ and sets $X,Y$ is written using pseudocode in Figure~\ref{funcbind}. Its type is
+ $((\itree \ F \ X) \times (X \to \itree \ F \ Y ) \to \itree \ F \ Y ) \to
+ ((\itree \ F \ X) \times (X \to \itree \ F \ Y ) \to \itree \ F \ Y )$. We note that the domain and codomain of $\widehat{\fbind}$ are the same and are CPOs, because interaction trees are \DIFdelbegin \DIFdel{(A)}\DIFdelend CPOs and 
+ CPOs are closed under exponentiation and product. We prove that $\widehat{\fbind}$ is continuous by the  techniques presented in Section~\ref{sec:kleene}. Then, Kleene's theorem ensures that
+ $\widehat{\fbind}$ has a least fixpoint, of type $(\itree \ F \ X) \times (X \to \itree \ F \ Y ) \to \itree \ F \ Y$. We call  this least fixpoint $\widehat{\bind}$.
+ \DIFdelbegin %DIFDELCMD < 
+
+%DIFDELCMD <  %%%
+\DIFdelend By \emph{currying} $\widehat{\bind}$ we obtain the desired  $\bind$ function, of the proper type. By expanding the fixpoint equation $\widehat{\fbind} \ \widehat{\bind} = \widehat{\bind}$ we obtain the \DIFdelbegin \DIFdel{three }\DIFdelend identities from the beginning of this section.
+
+ \begin{figure}[ht]
+\noindent$\widehat{\fbind}$
+    $(\phi : (\itree \ F \ X) \times (X \to \itree \ F \ Y ) \to \itree \ F \ Y )$
+     $(p: \itree \  F  \ X \times (X \to \itree \ F  \ Y ))$ : 
+     $\itree  \ F  \ Y$:=
+
+    $\llet \ (m,f) = p\ \iin$
+
+    \quad $\ccase \ m \ \oof$
+
+     \quad \quad $\bot \Rightarrow \bot$
+
+     \quad \quad $\pure_X \ x \Rightarrow f \ x$     
+
+     \quad \quad $\impure_Z \ \fz \ k \Rightarrow \impure_Z \ \fz \ (\lambda\,z. \ \phi \ ((k \ z),f))  $
+
+\quad $\eend$
+\caption{\label{funcbind} Functional $\widehat{\fbind}$  \DIFdelbeginFL \DIFdelFL{,  }\DIFdelendFL for the uncurried $\widehat{\bind}$.}     
+\end{figure}
+
+In order to conform to Definition~\ref{def:cpo_monad} of \DIFdelbegin \DIFdel{CPO-monads }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monads }\DIFaddend we still need to prove that $\bind$ is continuous in both arguments \DIFdelbegin \DIFdel{, }\DIFdelend and that the monad laws hold.
+
+\begin{itemize}
+    \item Proving that $\bind$ is continuous in both arguments is equivalent, by a result given in Section~\ref{sec:kleene}, to proving that $\widehat{\bind}$ is continuous in its single argument (a pair). We proceed as follows:
+    \begin{itemize}
+        \item We first prove that  $\widehat{\fbind}$ preserves continuity: if $\phi:  (\itree \ F \ X) \times (X \to \itree \ F \ Y ) \to  \itree \ F \ Y $ is continuous, then $\widehat{\fbind} \ \phi: (\itree \ F \ X) \times (X \to \itree \ F \ Y ) \to  \itree \ F \ Y$ is continuous as well;
+        \item Then, we prove by induction over natural numbers that for all $n\in \mathbb{N}$, the $n$-th iteration of  
+        $\widehat{\fbind}$ starting with a constant $\bot$ function, i.e., 
+        $\widehat{\fbind}^{(n)} (\lambda.\_ \Rightarrow \bot)$, is continuous;
+
+        \item Finally, we note that the set $\{ \widehat{\fbind}^{(n)} (\lambda.\_ \Rightarrow \bot)\mid n\in \mathbb{N}\}$ is directed, and  use a result from domain theory stating that the $\lub$ (here, $\widehat{\bind}$) of a directed set of continuous functions  is a continuous function as well. This ensure that $\widehat{\bind}$, and then ${\bind}$, are continuous.
+    \end{itemize}
+    \item \DIFdelbegin \DIFdel{for }\DIFdelend \DIFaddbegin \DIFadd{For }\DIFaddend the monad laws: the fact that $\ret$ is neutral to the left of $\bind$
+    is already the second identity given at the beginning of the section. The two other laws - $\ret$ is neutral to the right of $\bind$, and $\bind$ is associative - are stated as equalities, transformed thanks to Lemma~\ref{lem:eqcoind} into bisimulations, and proved using the coinduction principle for bisimulation on interaction trees (Lemma~\ref{lem:coind}).
+\end{itemize}
+
+ \subsubsection{Fold}
+ \label{sec:ffold}
+ %\vlad{trigger is also a primitive}
+Interaction trees have one additional primitive: $\fold$, for traversing a tree and accumulating some function of its nodes into one value. This is used \DIFdelbegin \DIFdel{, in particular, }\DIFdelend for
+computing the accumulated effects encoded in a tree, which amounts to endowing interaction trees with a denotational semantics. \DIFaddbegin \DIFadd{$\fold$ is also used later in the paper in the construction of the coproduct of interaction trees.
+}\DIFaddend 
+
+Since interaction trees can be  partially defined (i.e., some leaves are $\bot$), their denotations can be partially defined as well. To account for such situations we let the return value of $\fold$ inhabit a CPO.
+
+We first give the expected properties of the $\fold$ function, then define it using Kleene's fixpoint theorem.
+Given $F : \Set \to \CPO$ (the effect signature), a set $X$, a CPO $Y$,
+a function $f : X \to Y$, and a function $g_Z : F \ Z \to (Z \to Y) \to Y)$
+parameterized by a set $Z$, $\fold \ f \ g_Z : \itree \ F \ X \to Y$ is such that
+\begin{itemize}
+\item $\fold \ f \ g_Z \ \bot = \bot$;
+\item $\fold \ f \ g_Z \ (\pure_X \ x) = f \ x$;
+\item $\fold \ f \ g_Z \ (impure_Z \ \fz \ k)   = 
+g_Z \ \fz \ (\lambda\,z. \ \fold \ (k \ z) )$.
+\end{itemize}
+
+Consequently, the expected functional for $\fold$ is given in Figure~\ref{fig:funcfold}. 
+
+
+ \begin{figure}[ht]
+\noindent$\ffold$
+    $(f : X \to Y )$
+     $(g_Z : F \ Z \to (Z \to Y) \to Y)$ 
+     $(\varphi :  \itree  \ F \ X \to Y)$
+     $(t : \itree  \ F \ X)$ : $Y$ :=
+
+    
+    \quad $\ccase \ t \ \oof$
+
+     \quad \quad $\bot \Rightarrow \bot$
+
+     \quad \quad $\pure_X \ x \Rightarrow f \ x$     
+
+     \quad \quad $\impure_Z \ \fz \ k \Rightarrow g_Z \ \fz \ (\lambda\,z. \ \varphi \ (k \ z))$
+
+\quad $\eend$
+\caption{\label{fig:funcfold} Functional for $\fold$.}     
+\end{figure}
+However, there is a catch. Proving that
+$\ffold \ f \ g_Z : (\itree  \ F \ X \to Y) \to (\itree  \ F \ X \to Y) $
+is continuous (as required by Kleene's fixpoint theorem) requires the  hypothesis that for all 
+$Z \in \Set$ and $fz : F \ Z$, $(g_Z \ fz) : (Z \to Y) \to Y$ is continuous as well. In the dependently-type setting of Rocq this amounts to adding an argument to $\ffold$: a proof of continuity for $g_Z \ \fz$. Here we omit the additional argument for the sake of readability. Using this additional hypothesis, the proof of continuity of $\ffold \ f \ g_Z$ is performed using the techniques shown in Section~\ref{sec:kleene}. By Kleene's fixpoint theorem, the least fixpoint of $(\ffold \ f \ g_Z)$ is 
+$\fold \ f \ g_Z$, which satisfies the requirements stated above for the $\fold$ function. Moreover, we prove that $\fold \ f \ g_Z$ is continuous as a function from the CPO $\itree  \ F \ X \to Y$ to itself, using the techniques described in Section~\ref{sec:fbind} for the continuity of $\widehat{\bind}$.
+
+\subparagraph*{Denotations for Interaction Trees.}
+
+We now give examples of using $\fold$ for giving denotatations to interaction trees.
+This is achieved  by calls of the form $\fold \; \ret \; g \; m$, which traverses the interaction tree $m$ and applies the function $g$ to each effect in $m$.  The overall result is a value in a concrete monad, typically, one implementing the effect of $m$.
+
+\begin{example}[Denotation of the interaction-tree probability monad]
+
+The denotation $g \; (\flipeff \ p)$ into the probability monad (cf. Example~\ref{ex:prob}) is $\lambda k . \; \mdo{b \leftarrow \flip \; p ; k \; b}$.
+%
+Intuitively, this  explains how to handle a single flip effect in the context of the entire computation. The function $g$ takes the effect $\flipeff \; p$ and produces a probabilistic program that:
+\begin{itemize}
+    \item First, performs a random flip of a biased coin (with probability $p$), binding the outcome $\true$ or $\false$ to the variable $b$.
+    \item Then, resumes the rest of the computation $k$, passing this boolean result $b$ to it.
+\end{itemize}
+In this way, $g$ translates the abstract $\flipeff \; p$ node into a concrete monadic action that the probability monad can execute.
+\end{example}
+
+\begin{example}[Denotation of the interaction-tree state monad]
+Given an underlying monad $M$,
+the denotations induced by the parameter $g$ of $\fold$, \DIFdelbegin \DIFdel{i.e;}\DIFdelend \DIFaddbegin \DIFadd{i.e.}\DIFaddend , $g \; \geteff$ and  $g \; (\sputeff \; s')$ into the state monad transformer $\mathit{StateT}_S^M$ (cf. Example~\ref{ex:statet}) are given respectively by $\lambda k .  k \ s \ s$ and $\lambda k .  k\ttt   s'$.
+%
+Intuitively, these definitions describe how to handle state operations:
+\begin{itemize}
+    \item For $\geteff$: The function $g$ produces an action that takes the current state $s$. It then calls the function $k$ with two arguments: first, the value $s$ (so the rest of the computation can use it), and second, the state $s$ again (leaving the state unchanged for the subsequent computation).
+    \item For $\sputeff \; s'$: The function $g$ produces an action that takes a new state $s'$. It then calls the function $k$, passing a dummy unit value $\ttt$ (since a put operation carries no meaningful result) and, crucially, updating the state to $s'$ for all future operations.
+\end{itemize}
+In this way, $g$ translates the abstract $\geteff$ and $\sputeff \; s'$ effects into concrete state-passing actions.
+\end{example}
+
+\subsection{Congruence for Equational Reasoning on Interaction Trees}
+\label{sec:congruence}
+
+We now turn to defining congruence relations for interaction trees. First, why does one
+need congruences in the first place\DIFdelbegin \DIFdel{- why }\DIFdelend \DIFaddbegin \DIFadd{? Why }\DIFaddend is bisimulation (which, in the present case, coincides with equality) not good enough? The reason is the very nature of interaction trees, as structures that sequence  and combine effects but do not interpret them. The interpretation is the task of the \emph{denotation} operation, which gives us an important criterion for a congruence to be 
+\emph{correct}: if two interaction trees are congruent, then that the two trees must have the same denotation.
+
+Although we do not prove the converse (completeness), the relation is sufficiently powerful for proving the congruence of non-trivial programs (as will be illustrated in Section~\ref{sec:examples}).
+
+Our  relation $\equiv$ is actually the union of a family of relations
+parameterized by an effect signature $F : \Set \to \Set$. Each relation $\equiv_F$ in the family
+is such that $\equiv_F \subseteq \bigcup_{X\in \Set} (\itree F \ X) \times (\itree F \ X)$; that is,
+  $\equiv_F$
+relates trees in $\itree F \ X$, for all sets $X$. Each $\equiv_F$ is defined as the \emph{least}
+relation 
+satisfying the following constraints:
+\begin{itemize}
+\item first, $\equiv_F$ includes  a \emph{base} relation, specific to the effect signature $F$. Intuitively, the base relation encodes axioms satisfied by combinations of primitive effects. It is the only part of the $\equiv_F$ relation  that is specific to $F$: we sometimes say that the base relation \emph{generates} $\equiv_F$:
+\DIFdelbegin \DIFdel{;
+}\DIFdelend \item then, $\equiv_F$ is closed under reflexivity, symmetry, and transitivity;
+\item next, in order to take into account the CPO  structure of interaction trees, $\equiv_F$ is a congruence w.r.t.\ $\lub$. Specifically, for any two directed sets $S$, $S'$ such that \DIFdelbegin \DIFdel{for each $s \in S$ there exists $s' \in S'$
+with $s' \equiv_F s$}\DIFdelend \DIFaddbegin \emph{\DIFadd{for each $s \in S$ there exists $s' \in S'$
+with $s' \equiv_F s$}}\DIFaddend , and conversely, \DIFdelbegin \DIFdel{for each $s' \in S'$ there exists $s \in S$
+with $s \equiv_F s'$}\DIFdelend \DIFaddbegin \emph{\DIFadd{for each $s' \in S'$ there exists $s \in S$
+with $s \equiv_F s'$}}\DIFaddend , we have $\lub\ S \equiv_F \lub\ S'$;
+\item finally, in order to take into account the \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend structure of interaction trees, $\equiv_F$ is a congruence w.r.t.\ $\bind$. Specifically, for all  $X,Y \in \Set$ $m,m' \in \itree \ F \ X$ and $f,f' : X \to \itree \ F \ Y$
+if $m \equiv_F m'$ and for all $x \in X$, $f \ x \ \equiv_F f' \ x$ then $\bind \ m \ f \equiv_F \bind \ m' \ f'$.
+\end{itemize}
+\begin{remark}
+We emphasize that each $\equiv_F$, being the smallest relation satisfying the above constraints, is an \emph{inductively} defined relation. An inductively-defined relation has the advantage of enabling proofs by induction; for example, the proof of correctness of $\equiv$ critically depends on  induction being available\footnote{Specifically, we have designed a customized induction principle for $\equiv$ and have proved it sound in Rocq.}.
+A potential drawback of an inductive relation for interaction trees modeling programs is that each pair of programs must be proven equivalent in \emph{finitely} many steps; this may appear to rule out equivalence proofs for \emph{infinitely-running}, i.e., non-terminating programs, be they recursive or corecursive. This pitfall is avoided by $\equiv_F$ being a congruence for $\lub$: non-terminating programs are the $\lub$s of their finite approximations; the congruence to $\lub$ thus reduces the equivalence of non-terminating programs to equivalences of their respective finite approximations\DIFaddbegin \DIFadd{, }\DIFaddend which, being terminating, are adequately handled by induction.
+\end{remark}
+
+\begin{example}
+\label{ex:basestate}
+The congruence relation for the effect signature $F = \mathit{State}_S$
+(Example~\ref{ex:state_effect})
+is generated by the base relation
+\DIFdelbegin \DIFdel{$\{((\sputeff \ x;\; \sputeff \ y) , \sputeff \ x), \ ((\sputeff\ x;\; \geteff),(\sputeff \ x;\; \ret \ x)), \ ((\mdo \ x \leftarrow \geteff ;\; \sputeff \ x), (\ret \ *)), \ (\mdo x \leftarrow \geteff;\; \mdo \ y \leftarrow \geteff;\; f\  x \ y), (\mdo \ x \leftarrow \geteff;\; f\  x \ x))\}$}\DIFdelend 
+
+\noindent \DIFaddbegin \DIFadd{$\{((\sputeff \ x;\; \sputeff \ y) , \sputeff \ y), \ ((\sputeff\ x;\; \geteff),(\sputeff \ x;\; \ret \ x)), \ ((\mdo \ x \leftarrow \geteff ;\; \sputeff \ x), (\ret \ *)), \ (\mdo x \leftarrow \geteff;\; \mdo \ y \leftarrow \geteff;\; f\  x \ y), (\mdo \ x \leftarrow \geteff;\; f\  x \ x))\}$}\DIFaddend , implicitly universally quantified over the free variables.
+Here, 
+and $\ret$ and $\bind$ (under the \textit{do} notation) are those of the interaction-tree state CPO monad $\itree \ \mathit{State}_S \ X$, with  $*$ being the unique value in the unit set $\textbf{1}$.
+\end{example}
+
+\begin{example}
+\label{baseprob}
+For the effect signature $F = \mathit{Prob}$ (cf.\ Example~\ref{ex:prob_effect}) 
+the base relation includes pairs such as
+$((\flipeff\ p ; m), \, m)$, for all $X \in \Set$ and $m \in \itree \ \mathit{Prob} \ X$; 
+$(\flipeff \ 0, \, \ret \ \false)$; $(\flipeff \ 1, \, \ret \ \true)$; and 
+$(\flipeff\ (1-p),\,  (\mdo \ b \leftarrow \ \flipeff \ p ; \; \ret \ \neg b))$, for all $p \in [0,1]$; and several others\DIFdelbegin \DIFdel{, not shown here from lack of space}\DIFdelend . The first set of pairs say that if the Boolean returned by $\flipeff$ is not used, \DIFdelbegin \DIFdel{it can be returned}\DIFdelend \DIFaddbegin \DIFadd{then $\flipeff$ can be discarded}\DIFaddend ; the second and third say that the ``corner cases" $\flipeff \ 0$, resp.\ $\flipeff \ 1$ amount to returning $\false$, resp.\ $\true$; and the fourth set of pairs state that performing $\flipeff \ (1 - p)$ amounts to performing $\flipeff \ p$ and return the negation of its result.
+\end{example} 
+
+\section{Coproduct}
+Monads are commonly used to model computational effects. To combine effects, we need principled ways to combine monads. While ad-hoc approaches like distributive laws \cite{Beck69} or monad transformers \cite{Moggi91b} exist, a more canonical %\vlad{canonical ?}\david{Oui :-)} 
+solution is to use the notion of  coproduct \cite{LG02}.
+
+We start with general definitions of \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend morphism and coproduct. We then instantiate the definitions to \DIFdelbegin \DIFdel{CPO-monads }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monads }\DIFaddend of interaction trees. Finally, we show how the  base relations of two interaction trees can also be combined, resulting in a global congruence specific to their coproduct.
+\label{sec:coprod}
+
+
+\subsection{\DIFdelbegin \DIFdel{CPO-monad Morphism}\DIFdelend \DIFaddbegin \DIFadd{CPO-valued Monad Morphism and Coproduct}\DIFaddend }
+% 
+A \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend morphism is a map that translates computations from one \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend to another while preserving their \DIFdelbegin \DIFdel{CPO-monadic }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monadic }\DIFaddend structure. For this translation to be semantically sound, the morphism must satisfy four key properties:
+
+ First, it is strict, i.e., it maps an undefined computation in the source monad to an undefined computation in the target monad.
+%DIF < 
+\DIFaddbegin 
+
+\DIFaddend Second, it is continuous, i.e., it respects limits, ensuring that the output for an infinite computation is defined by the limit of the outputs for its finite approximations \cite{Kahn74}. 
+
+Third, the morphism commutes with $\ret$. It ensures that the computations without any observable effect are translated identically.
+%DIF < 
+\DIFaddbegin 
+
+\DIFaddend Fourth, the morphism commutes with $\bind$. This property ensures that the sequential structure of computation and the dependency of effects is preserved. Translating a composite computation is equivalent to first translating its constituent parts and then forming their composition within the target monad.
+
+\begin{definition}
+\label{def:mmor}
+    Given two \DIFdelbegin \DIFdel{CPO-monads }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monads }\DIFaddend $(M_1, \ret^{M_1}, \bind^{M_1})$ and $(M_2, \ret^{M_2}, \bind^{M_2})$, 
+a \textit{\DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend morphism} between them consists of a family of strict continuous functions
+$\mathrm{f}_X : M_1 X \to M_2 X$ (for each set $X$) preserving $\ret$ and $\bind$:
+\begin{itemize}
+
+\item
+$\forall X\ \forall x \in X,\ \mathrm{f}_X(\ret^{M_1} x) = \ret^{M_2} x$
+
+\item
+$
+\forall X \; Y \; (m : M_1 X) \; (f : X \to M_1 Y), \;
+\mathrm{f}_Y \big(\mdo{x \leftarrow m; \; f \ x}\big) = 
+\mdo{x \leftarrow \mathrm{f}_X m; \; \mathrm{f}_Y (f  \ x)}
+$
+\end{itemize}
+\end{definition}
+
+%\vlad{équivalence de CPO-monades (si on change le code)}
+
+\DIFdelbegin \subsection{\DIFdel{CPO-monad Coproduct}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+\DIFdelend %DIF > \subsection{CPO-valued monad Coproduct}
+
+\begin{definition}
+\label{def:coprod}
+    Given two \DIFdelbegin \DIFdel{CPO-monads }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monads }\DIFaddend $M_1$ and $M_2$, their \textit{coproduct} is a \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend $M_1 + M_2$ equipped with \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend morphisms $\iota_1 : M_1 \; \to \; M_1 + M_2$ and $\iota_2 : M_2 \; \to \; M_1 + M_2$ such that for any \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend $M$ and \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend morphisms $f : M_1 \to M$, $g : M_2 \to M$, there exists a unique $[f,g] : M_1 + M_2 \;\to \; M$  
+    such that $[f,g] \; \circ \; \iota_1 = f$ and $[f,g] \; \circ \; \iota_2 = g$  (where $\circ$ denotes function composition)
+\end{definition}
+
+
+\subsection{Coproduct of interaction-tree \DIFdelbegin \DIFdel{CPO-Monads}\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monads}\DIFaddend } 
+Coproducts do not exist for all monads, and their construction can be complex when they do exist. 
+However, the coproduct of interaction-tree \DIFdelbegin \DIFdel{CPO-monads }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monads }\DIFaddend does exist and is constructed analogously to the coproduct of free monads~\cite{Swierstra08}. Intuitively, just as a coproduct \DIFdelbegin \DIFdel{in set theory allows }\DIFdelend \DIFaddbegin \DIFadd{of two sets includes }\DIFaddend elements from either of two sets, the coproduct of monads allows effects from either of two effect signatures to be combined into a single monad that understands both.
+
+Let $F$ and $G$ be effect signatures. The coproduct of the interaction-tree monads $\itree \; F$ and $\itree \; G$ is given by $\itree \; (F + G)$ where $F + G$ denotes the pointwise sum $\lambda X . \; F \, X + G \, X$. Conceptually, this means we create a new effect signature that contains all the operations from both $F$ and $G$, tagged to indicate their origin.
+
+This coproduct is equipped with the following injections defined by using our $\fold$ function on interaction trees (cf. Section~\ref{sec:ffold}):
+\begin{itemize}
+
+\item The injection $\iota_F : \itree \; F \to \itree \; (F + G)$ is defined by:
+$$
+\fold \; \ret \;  (\lambda \fy . \; \lambda k . \; \impure \; (\inl \; \fy)\; k) \; m
+$$.
+
+\item The injection $\iota_G : \itree \; G \to \itree \; (F + G)$ is defined by:
+$$
+\fold \; \ret \;  (\lambda \fy . \; \lambda k . \; \impure \; (\inr \; \fy)\; k) \; m
+$$.
+
+\end{itemize}
+The intuition behind these injections is straightforward: they take computations from either monad and systematically tag all their effect operations with $\inl$ or $\inr$ to indicate whether they came from $F$ or $G$. This tagging preserves the structure of the original computation while making it compatible with the combined effect signature.
+
+Given monad morphisms $f : \itree \; F \to M$ and $g : \itree \; G \to M$  into some common monad $M$, the unique monad morphism $[f,g] : \itree \; (\lambda X . \; F \, X + G \, X) \to M$ is defined by $\fold \; \ret \; h$ where:
+$$
+\begin{array}{l}
+h \; (\inl \; \fx) = \lambda k . \; \mdo{x \leftarrow f \;(\trigger \; \fx); k \; x} \\
+h \; (\inr \; \gx) = \lambda k . \; \mdo{x \leftarrow g \;(\trigger \; \gx); k \; x}
+\end{array}
+$$
+%
+The key idea here is that $[f, g]$ pattern-matches on the tagged effects: if it encounters an $F$-effect (tagged with
+$\inl$), it handles it using $\trigger$ (cf. Definition~\ref{def:trigger}) and $f$; if it encounters a $G$-effect (tagged with $\inr$), it handles it  using $\trigger$ and $g$. This ensures that both types of effects are properly interpreted in the target monad $M$.
+
+One can then verify that the injections $\iota_F$ and $\iota_G$ are indeed monad morphisms (cf.~Definition~\ref{def:mmor}) and that this construction satisfies the universal property of a coproduct (cf.~Definition~\ref{def:coprod}). The universal property guarantees that this is the most general way to combine $\itree \; F$ and $\itree \; G$ while preserving their individual structures.
+
+\begin{example}[Probability-state effect signature]
+We have seen the inditiviual $\mathit{Prob}$ and $\mathit{State}_S$ effect signatures in Examples~\ref{ex:state_effect} and~\ref{ex:prob_effect} above.
+The coproduct of the corresponding interaction-tree CPO-monads yields an interaction tree with the combined signature $\mathit{ProbState}_S$ effect signature. This  signature inherits the state operations $\get$ and $\sput$ from the $\mathit{State}_S$ effect signature, alongside the probabilistic operation $\flip \; p$ from the $\mathit{Prob}$ effect signature.
+\end{example}
+
+\subsection{Congruence for Equational Reasoning}
+\label{sec:equivcoprod}
+Given two base relations $R_F$ and $R_G$ \DIFaddbegin \DIFadd{(cf.\ Section~\ref{sec:congruence})}\DIFaddend , we define a base relation $R_{F+G}$ as the union of $R_F$ and $R_G$, together with an additional relation encoding the interactions between the corresponding effects. Among the possible interactions, we  here restrict ourselves to commutativity\DIFdelbegin \DIFdel{, which is in some sense the unit element of interactions}\DIFdelend .
+
+  
+Specifically, for any effect $\fx$ in $F \; X$ and $\gy$ in $G \; Y$, triggering $\fx$ followed by $\gy$ is related to triggering $\gy$ followed by $\fx$. Formally, we define $R_{F+G}$ by:
+$$
+R_F \; \cup \; R_G \; \cup \;  
+\left\{ \;
+\left(
+\left.
+\begin{array}{r@{\;}l}
+\mdo{} & x \leftarrow \iota_F (\trigger \; \fx); \\
+       & y \leftarrow \iota_G (\trigger \; \gy); \\
+       & \ret \; (x, y)
+\end{array} \ ,
+\begin{array}{r@{\;}l}
+\mdo{} & y \leftarrow \iota_G (\trigger \; \gy); \\
+       & x \leftarrow \iota_F (\trigger \; \fx); \\
+       & \ret \; (x, y)
+\end{array}
+\right)
+\;\; \right| \;\;
+\begin{array}{l}
+X, Y \in \Set \\
+\fx \in F \; X \\
+\gy \in G \; Y
+\end{array}
+\; \right\}
+$$
+%
+Following Section~\ref{sec:congruence}, we take the congruence closure of $R_{F+G}$ to obtain $\equiv_{F+G}$. This guarantees that the equational theories of $F$ and $G$ are embedded into the coproduct, while the commutativity law establishes the mutual independence of the two effect signatures.
+
+\begin{example}[Probability-state congruence relation]
+The congruence  $\equiv_{\mathit{ProbState}_S}$ simultaneously enforces  the individual laws for state and probability, but also the commutativity law that makes the operations of each signature independent. For instance, a sequence that first flips a coin and then updates the state is equivalent with a sequence that first updates the state and then flips a coin.
+% as the outcome of one does not interfere with the other.
+\end{example}
+Of course, one still has to prove that $\equiv_{F+G}$ is correct. For the 
+case of commutativity, which here interests us, a key step in proving the correctness of $\equiv_{F+G}$ is to show that denotations are preserved when the order of individual effects from $F$ and from $G$ is changed.
+
+\begin{example}[Probability-state correctness]
+The correctness of $\equiv_{\mathit{ProbState}_S}$ rests on two separate foundations. First, the correctness of the individual congruences $\equiv_{\mathit{Prob}}$ and $\equiv_{\mathit{State}_S}$ must be established independently, verifying that their respective equations are sound with respect to the denotational semantics in the \DIFdelbegin \DIFdel{CPO-monad }\DIFdelend \DIFaddbegin \DIFadd{CPO-valued monad }\DIFaddend combining state and probability defined at the end of Section~\ref{sec:monads}. Then, proving the correctness of $\equiv_{\mathit{ProbState}_S}$ reduces to showing that the denotational semantics is preserved when commuting a $\flipeff \ (p)$ effect with a $\geteff$ or $\sputeff$ effect. This holds because the probabilistic choices are independent of the state transformations: the coin flip does not depend on the current state, and updating the state does not affect the bias of the coin.
+\end{example}
+
+\section{Applications}
+\label{sec:examples}
+
+The principal advantage of our interaction-tree monad is that it allows one to reason equationally about the program's syntactic specification independently of the effectful semantics given later by an interpreter. This separation is absent in standard monads, where the program's logic and its execution are fused.
+
+We illustrate this on two examples. The first one is the equivalence of two possibly non-terminating programs using the $\mathit{State_S}$ effect signature. The second one
+establishes the correctness of a possibly non-terminating program using the combined  $\mathit{State_S}$  and $\mathit{Prob}$ effect signature, by proving it equivalent to a more abstract reference implementation.
+\subsection{Syracuse}
+The Syracuse problem is a well-known open mathematical conjecture about the finiteness of a sequence of natural numbers. We do not, of course, solve the conjecture, but merely show that two programs enumerating the elements in the sequence in two different ways are equivalent for the congruence $\equiv_{\mathit{State_S}}$. By the correctness of 
+this  relation, the denotations of the two programs are equal; in particular, the denotations \DIFdelbegin \DIFdel{both either }\DIFdelend \DIFaddbegin \DIFadd{either both }\DIFaddend terminate with the same output, or they both diverge.
+
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{.5\textwidth}
+\noindent$\mathit{syracuse\_single}(n:\mathbb{N}) :=$
+
+\quad $\sputeff \ n;$
+
+\quad $ \while \ (\mdo \ x \leftarrow 
+\geteff;\; \ret \ (x \not = 1) )$ 
+
+\quad \quad $\{\{$
+
+\quad \quad \quad $\mdo \ x \leftarrow \geteff;$
+
+\quad \quad \quad $\iif \  \even \ x  \ \tthen$
+
+\quad \quad \quad \quad $\sputeff \ (x \ \mathit{div} \ 2)$
+
+\quad \quad \quad $\eelse $
+
+\quad \quad \quad \quad $ \ \sputeff \ (3\,x + 1)$
+
+\quad \quad $\}\}$
+
+\quad $\geteff.$
+
+     
+\caption{\label{fig:syracuse} Single-loop \textit{Syracuse} function.}   
+\end{minipage}%
+\begin{minipage}{.5\textwidth}
+
+\noindent$\mathit{syracuse\_double}(n:\mathbb{N}) :=$
+
+\quad $\sputeff \ n;$
+
+\quad $ \while \ (\mdo \ x \leftarrow 
+\geteff;\; \ret \ (x \not = 1) )$ 
+
+\quad \quad $\{\{$
+
+\quad \quad \quad $\mdo \ x \leftarrow \geteff;$
+
+\quad \quad \quad $\iif \  \even \ x  \ \tthen$
+
+\quad \quad \quad \quad $\while \ (\mdo \ y \leftarrow 
+\geteff;\; \ret \ (\even \ y)$
+
+\quad \quad \quad \quad  \quad  $\{\{$
+
+\quad  \quad  \quad  \quad  \quad  \quad  $ \mdo x \leftarrow \geteff; \;$
+
+\quad  \quad  \quad  \quad  \quad  \quad $\sputeff \ (x \ \mathit{div} \ 2)$
+
+\quad  \quad  \quad  \quad  \quad  $\}\}$
+
+\quad  \quad  \quad  $\eelse \ \sputeff \ (3\,x + 1)$
+
+\quad  \quad $\}\}$
+
+\quad  $\geteff.$
+\caption{\label{fig:syracuse2} Double-loop \textit{Syracuse} function.}  
+\end{minipage}
+\end{figure}
+
+
+The two programs are respectively shown in Figures~\ref{fig:syracuse} and~\ref{fig:syracuse2}. Both start with an initial natural-number value $n$, and both have a state containing a natural number: the current value in the Syracuse sequence. Moreover, both programs use while-loops, introduced in our setting in Example~\ref{ex:while}: $\mathit{syracuse\_single}$ in Figure~\ref{fig:syracuse} uses one loop, and $\mathit{syracuse\_double}$ in Figure~\ref{fig:syracuse2} uses two nested loops. 
+
+The program $\mathit{syracuse\_double}$ can be seen as an optimized version of $\mathit{syracuse\_single}$: while the current value in the state is even, it is repeatedly divided by 2 until it is not even anymore (or forever, if the current value is 0).
+In our Rocq implementation we use a binary representation of natural numbers, where repeated division by 2 amounts to removing all zeroes at the end of the number.
+
+ Both programs use the basic primitives $\sputeff$ to write in the state  and $\geteff$ to read from it. Being monadic programs, the ``local variables" occurring in ``assignments", such as $x$ in $\mdo x \leftarrow do \ldots$, have a rather narrow ``scope", which is why reading/writing  the state occurs more often than it would in an actual imperative language with broader scope for local variables.
+Everything happens as if the scope of local variables were limited to the sub-programs for the loop's condition and body, respectively.
+
+Note also that both programs end with $\geteff$, which, given the conditions of the while-loops,  implies that they return $1$ if they terminate. The programs definitely do \emph{not} terminate when starting with initial value $n = 0$: for $\mathit{syracuse\_single}$ the (unique) while-loop does not terminate because its condition 
+(state value = $1$) is always false; for $\mathit{syracuse\_double}$ it is actually the inner loop that does not terminate. Of course, the termination status for all other inputs is, in general, unknown, and, by proving their equivalence, we prove that they either both terminate (with value $1$) or do not terminate.
+
+The relation between the two programs is formally stated as follows.
+
+\begin{theorem}
+\label{th:syracuse}
+For all $n \in \mathbb{N}, \mathit{syracuse\_single} \ n \equiv_{\mathit State_{\mathbb{N}}} \mathit{syracuse\_double} \ n$.
+\end{theorem}
+We now give an outline of the proof. For $k \in \mathbb{N}$, let $\nbzeroes :  \mathbb{N} \to  \mathbb{N}$ be defined as follows:
+\mbox{$\nbzeroes \ 0 = \ 0$}, and, for $k > 0$, \mbox{$\nbzeroes \ k$} is the highest power of 2 that divides $k$. Next, let $\whilefuel$ be the function  recursively defined on $i\in \mathbb{N}$ by 
+\medskip
+
+\ \ \mbox{$\whilefuel \ 0 \ cond \ body = \bot$}
+$$
+\whilefuel \ (i+i) \ cond \ body = \mdo{b \leftarrow cond;
+\begin{cases}
+body; \whilefuel \ i \ cond \ body\  & \text{if } b = \true \\
+\ret \ \ttt & \text{if } b = \false
+\end{cases}}
+$$
+ That is, $\whilefuel  \ i \ cond \ body$ is the $i$-th iteration of the functional for the while-loop with given condition and body. By Kleene's theorem,
+ $\while \ cond \ body = \lub\,\{ \whilefuel \ i \ cond \ body \mid i \in \mathbb{N}\}$.
+
+  We now focus on the inner while-loop of $\mathit{syracuse\_double}$, and prove by induction on $x \geq 1$ (the value of the state before the loop) that the $\lub$ is reached in $\nbzeroes \ x$ iterations. In the remaining case $x = 0$, the $\lub$ equals $\bot$, i.e., the inner loop diverges; otherwise the loop terminates
+in $\nbzeroes \ x$ iterations, and upon termination the state's  updated value  is $x / (2^{\nbzeroes \ x})$.
+
+Next, consider the two other while-loops in the programs and their representation as $\lub$s of  while-loops with fuel given by Kleene's theorem.
+We  distinguish the cases $n = 0$ and $n > 0$.
+
+\begin{itemize}
+
+\item if $n = 0$: we are in the case where the inner loop 
+of $\mathit{syracuse\_double}$ does not terminate; its value  $\bot$ propagates to the outer loop and to the whole program; hence $\mathit{syracuse\_double} \ 0 = \bot $.
+The same kind of reasoning establishes  $\mathit{syracuse\_simple} \ 0 = \bot $, and 
+$\mathit{syracuse\_single} \ 0 \equiv_{\mathit State_{\mathbb{N}}} \mathit{syracuse\_double} \ 0$
+results from $\equiv_{\mathit State_{\mathbb{N}}}$ being reflexive, which proves our theorem for $n=0$.
+
+
+ 
+ 
+ \item If $n \not = 0$, we note that, thanks to additional iterations of the inner loop, every iteration of the outer loop of $\mathit{syracuse\_double}$ corresponds to one or more iterations of the loop of $\mathit{syracuse\_simple}$, where "corresponds" means "result in the same value
+of the state". 
+More precisely, we prove by induction on $k$ that the $k$-th iteration of the outer loop of $\mathit{syracuse\_double}$ corresponds to the iteration number $\iter \ n \ k$ of the loop of $\mathit{syracuse\_simple}$, where $\iter \ n \ k$ is the function recursively defined on $k$ shown in Figure~\ref{fig:nbiter}. Thanks to the congruence of $\equiv_{\mathit State_{\mathbb{N}}}$ w.r.t.\ $\bind$ and to properties of $\lub$ (specifically, that $\bind$ and $\lub$ commute, due to the continuity of $\bind$ in both arguments), the statement of the theorem in the current case $n \not = 0$ can be rewritten as follows:
+$$\lub\,\{\mathit{syracuse\_single\_fuel} \ k \ n \mid k \in \mathbb{N}\} 
+\equiv_{\mathit State_{\mathbb{N}}} 
+lub\,\{\mathit{syracuse\_double\_fuel} \ (\iter \  n \ k) \ n   \mid k \in \mathbb{N}\} $$
+where $\mathit{syracuse\_single\_fuel} \ k \ n$ is like $\mathit{syracuse\_single} \ n$, except that its  while loop is replaced by a while-fuel with fuel $k$; and 
+$\mathit{syracuse\_double\_fuel} \ (\iter \  n \ k) \ n$ is  like $\mathit{syracuse\_double } \ n$, except that its outer while loop is replaced by a while-fuel with fuel $\iter \  n \ k$. Next, since $\equiv_{\mathit State_{\mathbb{N}}} $ is a congruence 
+for $\lub$, the statement of the  theorem amounts to: for all $k,n \in\mathbb{N}$ with $n \not = 0$, $\mathit{syracuse\_single\_fuel} \ k \ n \equiv_\mathit{State_{\mathbb{N}}} \mathit{syracuse\_double\_fuel} \ (\iter \  n \ k) \ n $, which  is proved by induction on~$k$. We note that  equational reasoning with respect to the  base relation occurs in the goal of the inductive step,  simplifying and preparing it for the application of the induction hypothesis.
+
+
+\begin{center}
+ \begin{figure}[ht]
+\noindent$\iter \ n \ k $ :=
+
+    \quad $\ccase \ k \ \oof$
+
+     \quad \quad $0 \Rightarrow 0$
+
+     \quad \quad $ 1 + j \Rightarrow \iif \ n = 1 \ \tthen \ k$
+
+     \quad \quad \quad \quad \quad \ \  $\eelse \ \iif \ \even \ n  \ \tthen \ \iter \ (n/2^{\nbzeroes \ n}) \ j + \nbzeroes \ n$
+
+     \quad \quad \quad \quad \quad  \ \ $\eelse \ \iter \ (1+ 3n) \ j $
+
+   
+     
+    
+\quad $\eend$
+\caption{\label{fig:nbiter} Correspondence between iterations of outer loops, when $n \not =  0$.}     
+\end{figure}
+\end{center}
+
+\end{itemize}
+
+\begin{remark}
+The creative choices in our congruence proof regard  iterations of the loops, "counted"  using the functions $\nbzeroes$ and $\iter$. These are specific to this particular problem. The rest of the proof is specific to our approach. It uses properties of $\lub$,
+in particular, that $\bind$ and $\lub$ commute, thanks to the continuity of $\bind$ in both arguments and the congruence properties  for $\bind$
+and $\lub$.
+
+\end{remark}
+\subsection{Flip While True}
+This is a simple example illustrating the combined 
+effect signature $\mathit{ProbState}_S$ with $S = \mathbb{N}$ and the corresponding congruence $\equiv_{\mathit{ProbState}_{\mathbb{N}}}$. 
+The 
+$\mathit{flip\_while\_true}$ function
+in Figure~\ref{fig:geom_impl} initializes its state (a natural-number counter) to $0$ and then, using a while loop, gets a random Boolean  $\flipeff \ (p)$, where the real-number $p \in [0,1]$ is a parameter of the function. If the Boolean is $\true$, the counter is increased, and the process is repeated until the Boolean becomes $\false$. The function ends by returning the value of the state using $\geteff$.
+
+Hence, the function $\mathit{flip\_while\_true}$ achieves a \emph{geometric} probability distribution over natural numbers:
+each 
+$n \in \mathbb{N}$ is returned by the function with probability $p^n \ (1-p)$. 
+
+ 
+\begin{figure}[ht]
+\centering
+\begin{minipage}{.5\textwidth}
+\noindent$\mathit{flip\_while\_true} (p:[0,1]) :=$
+
+\quad $\sputeff \ 0;$
+
+\quad $ \while \ (\mdo \ x \leftarrow 
+\flipeff\ (p);\; \ret \ x )$ 
+
+\quad \quad $\{\{$
+
+\quad \quad \quad $\mdo \ x \leftarrow \geteff;$
+
+
+\quad \quad \quad $ \sputeff (x+1);$
+
+\quad \quad $\}\}$
+
+\quad $\geteff.$
+
+     
+\caption{\label{fig:geom_impl} Geometric distribution: implementation\ldots}   
+\end{minipage}%
+\begin{minipage}{.5\textwidth}
+
+\noindent$\mathit{geom}(p : [0,1])(n:\mathbb{N}) :=$
+
+\quad $\mdo \ x \leftarrow 
+\flipeff \ (p)$
+
+
+\quad $\iif \ x  \ \tthen$
+
+\quad \quad $\mdo \ \mathit{dummy} \leftarrow \geteff;$
+
+ \quad  \quad $\sputeff \ (\mathit{dummy} + 1)$;
+
+ \quad  \quad $\mathit{geom} \ p \ (n + 1)$
+
+\quad $\eelse$
+
+ \quad \quad $ \ret \ n$.
+
+
+%\quad  %$\geteff.$
+\caption{\label{fig:geom_spec} \ldots and specification.}  
+\end{minipage}
+\end{figure}
+Formally, $\mathit{flip\_while\_true} \ p \in \itree \ \mathit{ProbState_{\mathbb{N}}} \ \mathbb{N}$, where the second ${\mathbb{N}}$ is the type of the returned value.
+In order to formally prove
+that $\mathit{flip\_while\_true}$ correctly implements the geometric distribution, we prove that it is equivalent  according to $\equiv_{\mathit{ProbState_{\mathbb{N}}}}$ to another  
+tree in $\itree \ \mathit{ProbState_{\mathbb{N}}} \ \mathbb{N}$, which is  \DIFdelbegin \DIFdel{in some sense }\DIFdelend a more abstract specification of the geometric distribution: the recursive function $\mathit{geom}$ in Figure~\ref{fig:geom_spec}.
+The $\mathit{geom}$ function gets a random Boolean using $\flipeff \ (p)$ and
+recursively calls itself with its parameter $n$ increased by one, or returns $n$, depending on the Boolean it got. When the function calls itself it also increments a dummy counter in its state by 1; the counter does not influence $\mathit{geom}$ but helps us to prove the theorem:
+\begin{theorem}
+\label{th:flipwhiletrue}
+For all reals $p \in [0,1]$, \,
+$\mathit{flip\_while\_true} \ p \equiv_{\mathit{ProbState_{\mathbb{N}}}} \mathit{geom \ p \ 0}$.
+\end{theorem}
+\begin{remark}
+We note that the implementation and specification  are by no means equal as interaction trees. The uninterpreted effects on the state are quite different: a simple examination shows that the state plays no role in the specification, while in the implementation the state is essential: it is the function's result, returned by~$\geteff$.
+\end{remark}
+The proof of Theorem~\ref{th:flipwhiletrue} is similar to that of
+the previous theorem stating congruence, Theorem~\ref{th:syracuse}.
+ The $\mathit{geom}$ function is replaced, using Kleene's theorem, as the $\lub$ of the approximations $\mathit{geom\_fuel \ f}$ of $\mathit{geom}$ with finite fuel $f \in \mathbb{N}$. The same process happens with $\mathit{flip\_while\_true}$. We then prove
+ that for all $f \in \mathbb{N}$, $\mathit{flip\_while\_true\_fuel\ f \ p}  \equiv_{\mathit{ProbState_{\mathbb{N}}}} 
+ \mathit{geom\_fuel}\ (f+1) \ p \ 0$,
+where the offset~$1$ is due to the fact that  $\mathit{geom\_fuel}\ 0 \ p \ 0 = \bot$, but $\mathit{flip\_while\_true\_fuel}\ 0 \ p \not = \bot$ because of the initial $\sputeff\  0$.
+
+The proof goes by induction on $f$, and equational reasoning is used in the induction step to prepare the goal for applying the induction hypothesis. The equational reasoning uses the combined  equations of $R_{\mathit{Prob}+\mathit{State}_S}$ (cf. Section~\ref{sec:equivcoprod}): those in $R_{\mathit{State}_S}$, those of $R_\mathit{Prob}$, and the additional equations describing the commutativity of basic effects of $\mathit{State}_S$ and $\mathit{Prob}$ in their coproduct. %Actually, we have discovered (and proved the correctness of) the general form of the additional equations during the present congruence proof.
+\section{Conclusions and Future Work}
+\label{sec:concl}
+
+In this paper we have presented a novel domain-theoretic formalization of interaction trees in Rocq that provides a principled foundation for reasoning about effectful, potentially non-terminating computations. Our approach offers several significant advantages over existing frameworks.
+%
+First, by grounding interaction trees in domain theory, we eliminate the need for silent transitions and weak bisimulation that complicate reasoning in standard interaction tree frameworks \cite{itree19}.
+%
+Second, our framework naturally supports modular effect composition through coproducts of interaction-tree monads. Each effect is specified independently by its equational theory, and when combined via coproduct, these equations integrate seamlessly without requiring distributive laws 
+\cite{Beck69} or ad-hoc monad transformers \cite{Moggi91b}.
+Each effect \DIFaddbegin \DIFadd{family }\DIFaddend in our framework is specified independently by its equational theory, and when combined via coproduct, these equations integrate seamlessly. This modularity ensures extensibility: new effects can be added without reengineering existing proofs.
+%
+Third, our equational reasoning style substantially simplifies verification compared to operational semantics approaches like FreeSpec \cite{Letan18,Letan20} which struggles with nondeterministic and probabilistic effects, whereas our framework handles these naturally. And unlike Monae's type-class-based abstraction \cite{ANS19}, our interaction-tree monads provide a uniform mathematical representation of effectful components.
+%
+Finally, we have demonstrated the practical utility of our approach through non-trivial examples\DIFdelbegin \DIFdel{, including }\DIFdelend \DIFaddbegin \DIFadd{: }\DIFaddend the verification of a stateful probabilistic program and the equivalence proof for two implementations of the Syracuse sequence. These case studies illustrate how our framework supports reasoning about effect interactions and potentially non-terminating computations.
+
+Several promising directions emerge for future research.
+%
+While we have focused on foundational effects like state and probability, the framework could be extended to support other important effects such as concurrency, input/output, and continuations. Developing the corresponding equational theories and verifying their integration through coproducts would demonstrate the full generality of the approach.
+%
+The equational nature of our framework suggests opportunities for enhanced automation. Specialized tactics for effect-specific reasoning and coproduct manipulation could be developed, building on Rocq's existing rewriting capabilities to provide more seamless verification experiences.
+%
+Combining the domain-theoretic interaction trees with program logics (such as Hoare logic or separation logic) could enable even more powerful verification strategies. This integration would support mixed equational and logical reasoning about effectful programs.
+
+Our work establishes a solid foundation for modular, equational reasoning about effectful computations in proof assistants, bridging the gap between categorical abstractions and practical verification needs. This approach scales to increasingly complex effect interactions while maintaining the rigor and automation essential for verified software development.
+
+
+\bibliography{bibliography}
+
+%DIF < \appendix
+\DIFdelbegin \section{\DIFdel{Appendix.}}
+%DIFAUXCMD
+\addtocounter{section}{-1}%DIFAUXCMD
+\DIFdel{We give an overview of the definition of interaction trees from the companion Rocq development.
+}%DIFDELCMD < 
+
+%DIFDELCMD <  %%%
+\DIFdel{The definition is based on an  encoding of coinductive types can be constructed from inductive types endowed with definition orders, using the completion and closure operations presented in Section~\ref{sec:background}. The motivation is that, in Rocq, inductive types are well-supported; by contrast, everything coinductive is quite limited.
+The resulting  types are kin to (unary) }\emph{\DIFdel{containers}}%DIFAUXCMD
+\DIFdel{~\mbox{%DIFAUXCMD
+\cite{DBLP:journals/tcs/AbbottAG05}}\hskip0pt%DIFAUXCMD
+, a rich  class of types that include  all }\emph{\DIFdel{strictly positive}} %DIFAUXCMD
+\DIFdel{types built with  constants, sums, products, exponentiation by sets, and  fixpoints. 
+There are, however, differences: the main one is that our coinductive types are inhabited not only by fully defined (maximal) terms, but also by their  partially-defined approximations. 
+}%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdel{We recap below the main relevant definitions from our Rocq development.
+}%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdel{We use a set-theoretic presentation.
+The }\emph{\DIFdel{carrier}} %DIFAUXCMD
+\DIFdel{of a function $f : X \to Y$, 
+where $Y$ contains a value $\bot$, is the pre-image by $f$ of $
+Y \setminus\{\bot \}$ and is denoted by $\floor{f}$. 
+}%DIFDELCMD < \begin{definition}[Finite Labelled Partial Container (FLPC)]
+%DIFDELCMD <   \label{def:flpc}
+%DIFDELCMD <   %%%
+\DIFdel{Given a set $A$ of }\emph{\DIFdel{shapes}} %DIFAUXCMD
+\DIFdel{and two functions $L$ and $B$  that for each $a \in A$ produce a set $(L\ a)$ of }\emph{\DIFdel{labels}} %DIFAUXCMD
+\DIFdel{and  respectively 
+ a set $(B\ a)$ of }\emph{\DIFdel{positions}}%DIFAUXCMD
+\DIFdel{,
+ the  }\emph{\DIFdel{finite labelled partial container}} %DIFAUXCMD
+\DIFdel{(FLPC) $C^\circ$  parameterized by $A$, $L$, and $B$, is the set
+  inductively defined by the rules: $\bot \in C^\circ$, and, for all $a \in A$, $l \in L \ a$, and $f : (B \ a) \to C^\circ$
+  such that $\floor{f}$ is finite,
+  $\node^{\circ} \ a \ l \ f \in C^\circ$. 
+}%DIFDELCMD < \end{definition}  
+%DIFDELCMD < 
+
+%DIFDELCMD <   %%%
+\DIFdel{Intuitively, FLPCs are either leaves ($\bot$), or labelled trees of finite depth and of possibly infinite breadth, with only finitely many subtrees not being leaves.  
+}%DIFDELCMD < \begin{definition} [%%%
+\DIFdel{Definition Order}%DIFDELCMD < ]
+%DIFDELCMD <   \label{def:fcontord}
+%DIFDELCMD <   %%%
+\DIFdel{The order $\preceq^\circ$ on $C^\circ$ is inductively defined by:
+  $\bot \preceq^\circ c^\circ$ for all $c^\circ \in C^\circ$,
+  and $\node^\circ \ {a} \ l \ f \preceq^\circ \node^\circ \ {a} \ l \ f'$ whenever
+  for all $b \in (B \ a)$, $f \ b \preceq^\circ f' \ b$.
+}%DIFDELCMD < \end{definition}  
+%DIFDELCMD < %%%
+\DIFdel{The definition order organizes an FLPC  as a PPO $(C^\circ,\preceq^\circ,\bot)$.
+}%DIFDELCMD < 
+
+%DIFDELCMD < \smallskip
+%DIFDELCMD < 
+
+%DIFDELCMD < \begin{notation}
+%DIFDELCMD < %%%
+\DIFdel{Assume a given FLPC $C^\circ$ parameterized by shapes $A$, labels $L$, and positions $B$, and organized as a PPO $(C^\circ,\preceq^\circ,\bot)$. For all $a \in A$, we denote by $F^\circ_{a}$
+the set $\{f^\circ : (B \ a )\to C^\circ \mid \floor{f^\circ} \ \mathit{is \ finite}\}$. The relation $\sqsubseteq^\circ $ on $F^\circ_{a}$
+denotes the pointwise order: $f^\circ  \sqsubseteq^\circ f'^\circ $ iff for all $b \in (B\ a) $, $f\ b \preceq^\circ f' \ b$. Let also  $\bot_a$ denote the constant function $\lambda\,\_: (B \ a) \to \bot \in F^\circ_{a}$.
+}%DIFDELCMD < \end{notation}
+%DIFDELCMD < 
+
+%DIFDELCMD < \medskip
+%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdel{With the above notations, for all $a \in A$,  $(F^\circ_a, \sqsubseteq_a, \bot_a)$ is a PPO. Moreover, for all $a \in A$ and $l \in L \ a$,
+the functions
+$\node^\circ \ {a} \ l : F^\circ_a \to C^\circ$ are poset morphisms,
+i.e., they are monotonic: for all $f^\circ, f'^\circ \in F^\circ_a$,
+$f^\circ  \sqsubseteq_a f'^\circ$ implies
+$\node^\circ \ {a} \ l \ f^\circ 
+\preceq_a \node^\circ \ {a} \ l \ f^\circ$.
+}%DIFDELCMD < 
+
+%DIFDELCMD < \medskip
+%DIFDELCMD < %%%
+\DIFdel{The completion operation, seen in Section~\ref{sec:comp},  turns the PPO $(C^\circ,\preceq^\circ,\bot)$ into an ACPO
+$(C, \preceq,\bot)$, such that $(C^\circ,\preceq^\circ)$ is 
+the poset of compacts of $(C,\preceq)$. 
+ }%DIFDELCMD < 
+
+%DIFDELCMD <  %%%
+\DIFdel{We call }\emph{\DIFdel{Labelled Partial Containers (LPCs)}} %DIFAUXCMD
+\DIFdel{the completions of FLPCs. 
+    }%DIFDELCMD < 
+
+%DIFDELCMD < \begin{notation}
+%DIFDELCMD < %%%
+\DIFdel{If   $C^\circ$ is an FLPC with shapes $A$, labels $L$, and positions $B$, and the LPC $(C,\preceq,\bot)$ is the  completion of $(C^\circ, \preceq^\circ,\bot)$, then for all $a \in A$,  we  let $F_{a}$  denote the set $(B \ a) \to C$. A relation   $\sqsubseteq_a$ on $F_a$
+is defined by $f  \sqsubseteq_a f' $ iff for all $b \in (B\ a) $, $f \ b \preceq f' \ b$. 
+}%DIFDELCMD < \end{notation}
+%DIFDELCMD < 
+
+%DIFDELCMD < \medskip
+%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdel{Then, by the closure of ACPOs under exponentiation, $(F_a, \sqsubseteq_a,\bot_a)$ is an ACPO whose PPO of compacts is $(F^\circ_a, \sqsubseteq^\circ_{a}, \bot_a)$, which amounts to saying that $(F_a, \sqsubseteq_a,\bot_a)$  is a completion of $(F^\circ_a, \sqsubseteq^\circ_{a}, \bot_a)$. Hence, from each monotonic 
+function $\node^\circ \ {a} \ l : F^\circ_{a} \to C^\circ$ one obtains,
+by function-completion, a unique continuous function $\node \ {a} \ l : F_a \to C$
+satisfying $\node \ a \ l \ f^\circ_{a} = \node^\circ \ a \ l \ f^\circ_{a}$ for all
+$f^\circ_{a} \in  F^\circ_a$. Moreover, the functions $\node^\circ \ a \ l$ behave as constructors
+for $C$, which, in turn, behaves like  a coinductive type:
+}%DIFDELCMD < 
+
+%DIFDELCMD < \begin{itemize}
+\begin{itemize}%DIFAUXCMD
+%DIFDELCMD < \item  %%%
+\item%DIFAUXCMD
+\DIFdel{for all $c \in C$, $c =\bot$ or (exclusively) there exist unique $a\in A$, $l \in L \ a$ and $f \in F_a$ such that $c = \node \ a \ l \ f$;
+}%DIFDELCMD < 
+
+%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{one can coinductively define an order %DIF <  \emph{bisimulation relation} 
+$\precsim \;\subseteq C \times C$, whose }\emph{\DIFdel{unfolding equation}} %DIFAUXCMD
+\DIFdel{states that $ c \precsim c' $ iff
+ $c = \bot$ or there exist $a\in A$,  $l \in L \ a$  and $f,f'\in F_a$ such that $c = \node \ a \ l \ f$, $c' = \node \ a \ l \ f'$ and, for all $b \in (B\ a), (f \ b)  \precsim  (f'  \ b)$;
+}%DIFDELCMD < 
+
+%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{the definition order gives rise to a }\emph{\DIFdel{bisimulation relation}} %DIFAUXCMD
+\DIFdel{$\approx\;\subseteq C \times C$, defined by $t \approx t'$  iff $t\precsim t'$ and $t' \precsim t$, whose }\emph{\DIFdel{unfolding equation}} %DIFAUXCMD
+\DIFdel{states that $ c \approx c' $ iff
+ $c = c' = \bot$ or there exist $a\in A$,  $l \in L \ a$  and $f,f'\in F_a$ such that $c = \node \ a \ l \ f$, $c' = \node \ a \ l \ f'$ and, for all $b \in (B\ a), (f \ b)  \approx (f'  \ b)$;
+ }%DIFDELCMD < 
+
+%DIFDELCMD <  \item %%%
+\item%DIFAUXCMD
+\DIFdel{the bisimulation relation satisfies the following }\emph{\DIFdel{coinduction principle}}%DIFAUXCMD
+\DIFdel{: in order to prove $c \approx  c'$, find $R \subseteq C\times C$ with $(c,c') \in R$ and prove  that for all $(u,v) \in R$, $u = v =  \bot$ or $u= \node \ a \ l \ f$, $v = \node \ a \ l \ f'$ for some $a \in A$, $l \in L \ a$ and $f,f' \in F_a$ such that for all $b \in (B \ a)$, $((f \ b),(f'  \ b)) \in R$;
+}%DIFDELCMD < 
+
+%DIFDELCMD <  \item  %%%
+\item%DIFAUXCMD
+\DIFdel{bisimulation coincides with equality:  to prove $c = c'$ one can equivalently prove $c \approx  c'$.
+}%DIFDELCMD < 
+
+
+\end{itemize}%DIFAUXCMD
+%DIFDELCMD < \end{itemize}
+%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdel{We now define interaction trees as an instance of FLPCs.
+We start with a 
+definition of }\emph{\DIFdel{finite}} %DIFAUXCMD
+\DIFdel{interaction trees as Labeled Finite Partial Containers (LFPCs) and then use completion, cf.~Section~\ref{sec:comp}.
+}%DIFDELCMD < 
+
+%DIFDELCMD < \begin{definition}[Finite Interaction Tree]
+%DIFDELCMD < %%%
+\DIFdel{A }\emph{\DIFdel{finite interaction tree}} %DIFAUXCMD
+\DIFdel{$\itree^\circ \ F \ X$ parameterized by a partial function $F : \Set \to \Set$ (the }\emph{\DIFdel{effect signature }}%DIFAUXCMD
+\DIFdel{) and a set $X$ is inductively by the rules 
+}%DIFDELCMD < \begin{itemize}
+\begin{itemize}%DIFAUXCMD
+%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{$\bot \in \, \itree^\circ \ F \ X$;
+}%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{for all $x \in X$, $\pure^\circ \ x \in \,\itree^\circ \  F \ X$;
+}%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{for all $Y \in \Set$, $\mathit{fy} \in F\ Y$, and $k : Y \to \itree^\circ \ F \ X$
+such that $\floor{k}$ is finite,
+ $\impure^\circ \ \mathit{fy} \ k \in \, \itree^\circ \ F \ X$.
+}
+\end{itemize}%DIFAUXCMD
+%DIFDELCMD < \end{itemize}
+%DIFDELCMD < \end{definition}
+%DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdel{Next, we identify the instance of FLPC (cf.~Def.~\ref{def:flpc}) that 
+encodes finite interaction trees:
+}%DIFDELCMD < 
+
+%DIFDELCMD < \begin{definition}
+%DIFDELCMD < %%%
+\DIFdel{For  $F : \Set \to \Set$ and $X \in \Set$,  we define an FLPC
+${\cal L}^\circ \ F \ X$
+with the following parameters:
+}%DIFDELCMD < \begin{itemize}
+\begin{itemize}%DIFAUXCMD
+%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{the of shapes set $A$  is the disjoint union
+$\mathbf{1} + \Set$;
+}%DIFDELCMD < \item  %%%
+\item%DIFAUXCMD
+\DIFdel{$B: A \to \Set$  is defined by 
+$B \ (\inl \ \ttt) = \emptyset$ and $B \ (\inr \ Y) = Y$ for all $Y \in \Set$;
+}%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{$L : A \to \Set$  is defined by
+$L \   (\inl \ \ttt)  = X$ and $L \ (\inr \ Y)  = F \ Y$  for all $Y \in \Set$.
+}
+\end{itemize}%DIFAUXCMD
+%DIFDELCMD < \end{itemize}
+%DIFDELCMD < %%%
+\DIFdel{The constructors of $\itree^\circ \ F \ X $ are encoded as using the constructors of 
+${\cal L}^\circ \ F \ X$ as follows:
+}%DIFDELCMD < \begin{itemize}
+\begin{itemize}%DIFAUXCMD
+%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{$\bot \in \itree^\circ \ F \ X $ is encoded by $\bot \in {\cal L}^\circ \ F \ X$;
+}%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{for all $x \in X$, $\pure^\circ \ x$  is encoded by $\node^\circ  \ (\inl \ \ttt) \ x \ (\lambda\,\_:\emptyset  \to \ X)$, where $\lambda\,\_:\emptyset  \to \ X$ is the unique element of
+$\emptyset \to X$;
+}%DIFDELCMD < \item %%%
+\item%DIFAUXCMD
+\DIFdel{for all $Y \in \Set$, $fy \in F \ Y$ and $k \in Y \to \itree^\circ \ F \ X$ with 
+$\floor{k}$ finite, $\impure^\circ \ \fy \ k$ is encoded by $\node^\circ  \ (\inr \ Y) \ \fy  \ k$. 
+}
+\end{itemize}%DIFAUXCMD
+%DIFDELCMD < \end{itemize}
+%DIFDELCMD < \end{definition}
+%DIFDELCMD < %%%
+\DIFdel{By applying completion to the poset ${\cal L}^\circ \ F \ X$ with its definition order, we obtain an ACPO ${\cal L}\ F \ X$. The  encodings of the functions $\impure^\circ \ \fy \ k$ are monotonic in $k$ and are completed to functions  $\impure \ \fy \ k$ continuous in $k$. The function $\pure^\circ$ is unchanged but, for notation consistency, we rename it into $\pure$. The properties of completion ensure that, by hiding the details of how  $\itree \ F \ X \triangleq {\cal L} \ F \ X$ is built, interaction trees behave like  the coinductive objects in Definition~\ref{def:itree}.
+}\DIFdelend %DIF >  %\appendix
+%DIF >  \section{Appendix.}
+%DIF >  We give an overview of the definition of interaction trees from the companion Rocq development.
+%DIF >   The properties of completion ensure that, by hiding the details of how  $\itree \ F \ X \triangleq {\cal L} \ F \ X$ is built, interaction trees behave like  the coinductive objects in Definition~\ref{def:itree}.
+
+ \end{document}

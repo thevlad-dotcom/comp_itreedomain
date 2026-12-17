@@ -1,0 +1,51 @@
+This is BibTeX, Version 0.99d (TeX Live 2024/Homebrew)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: ecoop26_rev.aux
+The style file: plainurl.bst
+Reallocated glb_str_ptr (elt_size=4) to 20 items from 10.
+Reallocated global_strs (elt_size=200001) to 20 items from 10.
+Reallocated glb_str_end (elt_size=4) to 20 items from 10.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Database file #1: bibliography.bib
+You've used 33 entries,
+            2943 wiz_defined-function locations,
+            949 strings with 15270 characters,
+and the built_in function-call counts, 20000 in all, are:
+= -- 2217
+> -- 715
+< -- 33
++ -- 253
+- -- 214
+* -- 1262
+:= -- 2748
+add.period$ -- 147
+call.type$ -- 33
+change.case$ -- 184
+chr.to.int$ -- 0
+cite$ -- 33
+duplicate$ -- 623
+empty$ -- 1782
+format.name$ -- 214
+if$ -- 5146
+int.to.chr$ -- 0
+int.to.str$ -- 33
+missing$ -- 36
+newline$ -- 195
+num.names$ -- 102
+pop$ -- 362
+preamble$ -- 1
+purify$ -- 154
+quote$ -- 0
+skip$ -- 1327
+stack$ -- 0
+substring$ -- 1018
+swap$ -- 301
+text.length$ -- 87
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 126
+warning$ -- 0
+while$ -- 162
+width$ -- 35
+write$ -- 457

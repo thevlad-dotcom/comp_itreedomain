@@ -1,0 +1,96 @@
+\documentclass[a4page]{article}
+\usepackage[margin=90pt]{geometry}
+\usepackage{amsmath,amssymb,url}
+\title{Summary of Changes in the Revision}
+
+\begin{document}
+
+\maketitle
+
+We thank the reviewers for their input. This document summarizes the changes we made in the revision. 
+
+\section{Meta-Review}
+
+\emph{The paper should be restructured focusing on those parts that are more unique to this work: the advantages that taking a domain-theoretic perspective brings to the formalization of interaction trees in Rocq. In particular, you should provide a comparison of the trade-offs of your approach vs other work that handles your examples, and integrate some of the response's discussion of other approaches' details into the main paper.}
+
+\bigskip
+
+We have substantially expanded the presentation of  what is specific to our approach,
+both in the paragraphs before the Related Work subsection and
+in the subsection itself. In particular, in the subsubsection ``Interaction Trees" we compare our approach in more depth with 
+prior works on interaction trees. 
+
+
+\bigskip
+
+
+\emph{The paper should contain a ``Preliminaries" section providing all the necessary background on domain theory, interaction trees and their domain-theoretic properties with appropriate references to the literature. This material should be meant to make the paper accessible, at least at a high level, to the average reader with a background on PL theory.}
+
+\bigskip
+
+We have substantially expanded the Preliminaries section and have added intuitive descriptions  of some of the 
+notions therein (directed set, compact element, algebraic (D)CPO, \ldots). The new subsection 2.6 recapitulates the definition and relevant results for a version of containers 
+we defined in previous work (available in anonymized form at~\url{https://tinyurl.com/yrpakwdt}), which we use in Section 4 for defining domain-theoretical interaction trees. 
+
+\bigskip
+
+\emph{You should provide a discussion of other related approaches to the modularization of effect, e.g., those based on algebraic effects.}
+
+\bigskip
+
+Done (cf.\ subsubsection ``Algebraic Effects" in related works).
+
+\bigskip
+
+
+\section{New Comments from Reviewer \#2}
+
+\emph{Clarify the notion of interaction tree you are using. In the current form, it really looks like they are not a set for size issues. Anonymity should not compromise the understandability of the paper.}
+
+
+\bigskip
+
+The paper now has a complete definition (Def.\ 16) of interaction trees as Labelled Partial Containers (LPCs). The latter are presented in the new subsection 2.6 in the Preliminaries section. Regarding size issues, Remark 11 
+states that we implicitly work in a hierarchy large-enough Grothendieck universes.
+
+\bigskip
+
+\emph{I still do not understand why Lemma 14 is not trivial: you have proved that $\leq$ is a partial order (hence it is antisymmetric), therefore the equivalence x $\sim$ y iff x $\leq$ y and y $\leq$ x is necessarily the identity relation}.
+
+\bigskip
+
+Our prior formulation was confusing; hopefully the new formulation makes things clearer. As stated in the revised version, we distinguish between the relation $\preceq$,
+which is an order relation obtained by completion of a simpler order, and a coinductively defined relation $\precsim$. Bisimulation $\approx$
+is defined by  x $\approx$ y iff x $\precsim$ y and y $\precsim  x$.
+Thanks to general properties of  LPCs established in prior work and summarized in the subsection 2.6, the relation $\precsim$ coincides with the order $\preceq$. (Establishing those general properties  was the hard part.) Afterwards, indeed, the fact that bisimulation coincides with equality (now Lemma 17) is a trivial consequence of $\precsim$ being  an order relation.
+
+
+\bigskip
+
+\emph{Clarify how the completion of a partial order is constructed.
+I understand that interaction trees are not exactly the same as infinite trees considered by Courcelle, but the DCPO structure on interaction trees you are considering here looks really similar if not essentially the same as the one Courcelle introduced.}
+
+
+\bigskip
+
+This was not visible in the initial submission, hence the possible misunderstanding. The definition of interaction trees as LPCs, obtained by completion of FLPCs,
+shows that the order on interaction trees is not just a DCPO, but, criticallly for
+our construction, an ACPO (algebraic CPO), which Courcelle does not consider in his paper.  
+
+\bigskip
+
+\section{Initial Review}
+Additional changes in reaction to the main points raised to the initial review:
+\begin{itemize}
+\item first review: we have expanded Section 2 and have added intuitive descriptions/motivations for some of the domain-theoretical notions. The central notion is indeed that of CPOs, but it is not the only one. Completions, which produce ACPOs, are also important as they are the grounds on which our definition of interaction trees is built. 
+
+A presentation of the various components of our approach, and of their interactions, is given in the paragraph "Paper Overview"  of Section 1.
+
+\item second review: we have renamed CPO-monads into CPO-valued monads and have noted that other authors use variants of this formalism. We have renamed the paragraph on closure ``Closure Properties" to emphasize the fact that closure is not an operation. We have added a description of completion and have mentioned its categorical interpretation. 
+
+\item third review: we have added a more detailed comparison between our approach and prior work on interaction trees (cf. subsubsection "Interaction Trees" in related works). This includes a discussion of the advantages of using domain theory vs. using Rocq's builtin coinductive mechanisms, and the advantages of using a congruence compatible with denotations rather than working in the denotation itself. For fair comparison we also discuss possible drawbacks our approach and include mitigating arguments.
+
+Regarding approaches that would struggle with  the examples in Section 6: this observation regarded FreeSpec (cf. homonymous subsection in Related Work). In particular, FreeSpec can only model finite computations, whereas our examples in Section 6 have infinite computations.
+
+\end{itemize}
+\end{document}
