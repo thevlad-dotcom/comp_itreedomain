@@ -1,4 +1,4 @@
-From Complete Require Export Finite.
+From StateProb Require Export Finite.
 From Stdlib Require Import Lra Lia List Classical.
 
 Local Open Scope R_scope.

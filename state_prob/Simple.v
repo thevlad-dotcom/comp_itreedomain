@@ -1,4 +1,4 @@
-From Complete Require Export Derived.
+From StateProb Require Export Derived.
 From Stdlib Require Import Lra List.
 Import ListNotations.
 

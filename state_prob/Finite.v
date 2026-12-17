@@ -1,4 +1,4 @@
-From Complete Require Export Simple Trunc.
+From StateProb Require Export Simple Trunc.
 From Stdlib Require Import Lra.
 
 Local Open Scope R_scope.

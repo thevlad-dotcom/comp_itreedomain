@@ -4,5 +4,6 @@
 -R ./state StateT
 -R ./prob Prob
 -R ./examples Examples
--R ./complete Complete
+-R ./state_prob StateProb
+-R ./general General
 -docroot itreedomain

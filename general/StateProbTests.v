@@ -1,4 +1,4 @@
-From Complete Require Export Report.
+From General Require Export StateProbReport.
 From Examples Require Import FlipIncrWhileTrue.
 
 (* T2: flip_while_true p is equivalent to put 0; geom p 0, by a derivation *)

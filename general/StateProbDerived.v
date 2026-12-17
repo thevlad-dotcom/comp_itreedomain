@@ -1,4 +1,4 @@
-From Complete Require Export Sound.
+From General Require Export StateProbPrec.
 From Stdlib Require Import Lra.
 
 Local Open Scope R_scope.
@@ -278,6 +278,30 @@ apply choice_pequiv; [apply pequiv_refl | ].
 apply SC.
 cbn [pr_opp bounded_val].
 ring.
+Qed.
+
+(* Lemma 2 *)
+
+Lemma lemma2 (X : Type) (m : T S X) : pequiv m (do s <- pget; pput s;; m).
+Proof.
+apply pequiv_trans with (m2 := ret (itree_monad (E S)) tt;; m).
+{ apply pequiv_eq.
+  symmetry.
+  apply (ret_left (itree_monad (E S))). }
+apply pequiv_trans with (m2 := (do s <- pget; pput s);; m).
+{ apply pequiv_bind; [ | intro; apply pequiv_refl].
+  apply pequiv_sym, ax_pequiv, ax_S3. }
+apply pequiv_eq.
+apply (bind_assoc (itree_monad (E S))).
+Qed.
+
+Lemma lemma2_prec (X : Type) (m m' : T S X) :
+(forall s, prec (pput s;; m) (pput s;; m')) -> prec m m'.
+Proof.
+intro H.
+eapply prec_trans; [apply pequiv_prec, lemma2 | ].
+eapply prec_trans; [ | apply pequiv_prec, pequiv_sym, lemma2].
+apply prec_bind; [apply prec_refl | exact H].
 Qed.
 
 End Derived.

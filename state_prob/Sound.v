@@ -1,4 +1,4 @@
-From Complete Require Export Prec.
+From StateProb Require Export Prec.
 From Stdlib Require Import Lra.
 
 Local Open Scope R_scope.
