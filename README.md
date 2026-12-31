@@ -120,6 +120,16 @@ without reasoning in the model.
   (Exceptions + Probability). For `p < 1`, it is equivalent to
   `raise Stop`.
 
+### Freeness and its consequences
+
+- The trees over a signature form the free CPO-valued monad on it (`Freeness.v`).
+- Soundness holds for every model of the axioms, and the standard models are
+  the most discriminating ones (`Consequences.v`, `Discriminating.v`).
+- Combining is conservative: two trees of one effect are related in a
+  combination exactly when the axioms of that effect relate them. This is
+  proved for State, Exceptions, Reader and Writer over any E2, on both sides,
+  and for the concrete combinations (`ConsInstances.v`).
+
 ### Agreement with the direct proof
 
 `state_prob/Compare.v` proves the following:
@@ -168,6 +178,13 @@ without reasoning in the model.
 | `Setting.v` | Axioms, instances, the precongruence, the hypotheses (S), (A), (B), (C), completeness |
 | `Lemma1.v` | Lemma 1: mapping a precongruence through an injection |
 | `MainTheorem.v` | The general theorem (`main_theorem`) |
+| `Freeness.v` | The trees over a signature form the free CPO-valued monad on it (`freeness`) |
+| `Consequences.v` | Soundness for every model, the most discriminating model, transfer of completeness, conservativity of combinations |
+| `Discriminating.v` | The standard models are the most discriminating ones, for each completeness theorem |
+| `Conservative.v` | Tools for conservativity: lifts, the effect with no operations, separation of returns |
+| `ConsState.v`, `ConsExc.v`, `ConsReader.v`, `ConsWriter.v` | Each transformer over any E2 is conservative over E2 and over itself |
+| `Separates.v` | Probability, Nondeterminism and the four transformers separate their returns |
+| `ConsInstances.v` | Conservativity for the concrete combinations |
 | `Trunc.v` | Truncation of trees at a depth |
 | `Rules.v` | Derived rules; the order on trees is included in the precongruence (`le_prec`) |
 | `Soundness.v` | Soundness of a precongruence from soundness of its axioms |
