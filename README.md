@@ -20,8 +20,8 @@ It contains two parallel proofs:
 - `general/`: a general completeness theorem for a combination of two
   effects, its instances, and examples.
 
-The note `note/general.pdf` states the general theorem and outlines its
-proof.
+The note `note/general.pdf` states the general theorem, outlines its
+proof, and states freeness and its consequences.
 
 ## The general theorem
 
@@ -152,7 +152,7 @@ without reasoning in the model.
 | `examples/` | `Examples` | Examples: `FlipWhileTrue.v`, `FlipIncrWhileTrue.v`, `Syracuse.v` |
 | `state_prob/` | `StateProb` | The direct completeness proof for State + Probability |
 | `general/` | `General` | The general theorem, its instances, combinations and examples |
-| `note/` | | The note on the general theorem (`general.tex`, `general.pdf`) |
+| `note/` | | The note on the general theorem, freeness and its consequences (`general.tex`, `general.pdf`); notes on freeness, soundness and completeness for the JLAMP paper (`freeness-and-completeness.md`) |
 | `paper/` | | LaTeX sources of the report: `ecoop26.tex`, its revision `ecoop26_rev.tex`, `diff.tex`, and `changes.tex` (summary of changes); `long.tex`, the long version of the FROM 2026 paper, basis of the JLAMP paper |
 
 ### `state_prob/`
