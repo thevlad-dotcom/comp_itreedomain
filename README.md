@@ -143,7 +143,7 @@ without reasoning in the model.
 | `state_prob/` | `StateProb` | The direct completeness proof for State + Probability |
 | `general/` | `General` | The general theorem, its instances, combinations and examples |
 | `note/` | | The note on the general theorem (`general.tex`, `general.pdf`) |
-| `paper/` | | LaTeX sources of the report: `ecoop26.tex`, its revision `ecoop26_rev.tex`, `diff.tex`, and `changes.tex` (summary of changes) |
+| `paper/` | | LaTeX sources of the report: `ecoop26.tex`, its revision `ecoop26_rev.tex`, `diff.tex`, and `changes.tex` (summary of changes); `long.tex`, the long version of the FROM 2026 paper, basis of the JLAMP paper |
 
 ### `state_prob/`
 
