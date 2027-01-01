@@ -152,7 +152,7 @@ without reasoning in the model.
 | `state_prob/` | `StateProb` | The direct completeness proof for State + Probability |
 | `general/` | `General` | The general theorem, its instances, combinations and examples |
 | `note/` | | The note on the general theorem and consequences of completeness (`general.tex`, `general.pdf`); the decision to leave freeness out of the JLAMP paper (`jlamp-without-freeness.md`) |
-| `paper/` | | LaTeX sources of the report: `ecoop26.tex`, its revision `ecoop26_rev.tex`, `diff.tex`, and `changes.tex` (summary of changes); `long.tex`, the long version of the FROM 2026 paper, basis of the JLAMP paper |
+| `paper/` | | LaTeX sources of the report: `ecoop26.tex`, its revision `ecoop26_rev.tex`, `diff.tex`, and `changes.tex` (summary of changes); `long.tex`, the long version of the FROM 2026 paper, basis of the JLAMP paper; `jlamp.tex`, the JLAMP paper, with the Elsevier class `elsarticle.cls` and `elsarticle-num.bst` |
 
 ### `state_prob/`
 
