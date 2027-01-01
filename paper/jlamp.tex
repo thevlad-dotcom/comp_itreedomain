@@ -1,7 +1,69 @@
-\documentclass[preprint,12pt]{elsarticle}
+\documentclass[preprint,11pt]{elsarticle}
 
 \usepackage{amssymb}
 \usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{stmaryrd}
+\usepackage{xcolor}
+\usepackage{url}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\bool}{\mathbb{B}}
+\newcommand{\true}{\mathit{true}}
+\newcommand{\false}{\mathit{false}}
+\newcommand{\Set}{\mathit{Set}}
+\newcommand{\CPO}{\mathit{CPO}}
+\newcommand{\itree}{\mathit{itree}}
+\newcommand{\pure}{\mathit{pure}}
+\newcommand{\impure}{\mathit{impure}}
+\newcommand{\ret}{\mathit{ret}}
+\newcommand{\bind}{\mathit{bind}}
+\newcommand{\mdo}[1]{\mathrm{do}\ #1}
+\newcommand{\fold}{\mathit{fold}}
+\newcommand{\trigger}{\mathit{trigger}}
+\newcommand{\lub}{\mathit{lub}}
+\newcommand{\node}{\mathit{node}}
+\newcommand{\inl}{\mathsf{inl}}
+\newcommand{\inr}{\mathsf{inr}}
+\newcommand{\iif}{\mathsf{if}}
+\newcommand{\tthen}{\mathsf{then}}
+\newcommand{\eelse}{\mathsf{else}}
+\newcommand{\ttt}{*}
+\newcommand{\fy}{\mathit{fy}}
+\newcommand{\fbind}{\mathit{fbind}}
+\newcommand{\ffold}{\mathit{ffold}}
+\newcommand{\ccase}{\mathsf{case}}
+\newcommand{\oof}{\mathsf{of}}
+\newcommand{\eend}{\mathsf{end}}
+\newcommand{\llet}{\mathsf{let}}
+\newcommand{\iin}{\mathit{in}}
+\newcommand{\while}{\mathsf{while}}
+\newcommand{\even}{\mathit{even}}
+\newcommand{\cont}{\mathit{Cont}}
+\newcommand{\state}{\mathit{State}}
+\newcommand{\get}{\mathit{get}}
+\newcommand{\sput}{\mathit{put}}
+\newcommand{\fx}{\mathit{fx}}
+\newcommand{\gx}{\mathit{gx}}
+\newcommand{\gy}{\mathit{gy}}
+\newcommand{\fz}{\mathit{fz}}
+\newcommand{\floor}[1]{\llfloor{#1}\rrfloor}
+\newcommand{\flip}{\mathit{flip}}
+\newcommand{\flipeff}{\mathbf{Flip}}
+\newcommand{\geteff}{\mathbf{get}}
+\newcommand{\sputeff}{\mathbf{put}}
+\newcommand{\statet}{\mathit{StateT}}
+\newcommand{\lift}{\mathit{lift}}
+\newcommand{\sem}[1]{\llbracket #1\rrbracket}
+\newcommand{\pl}[1]{\mathbin{+_{#1}}}
+
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{example}{Example}
+\newenvironment{notation}{\noindent \textbf{Notation.}}{}
 
 \journal{Journal of Logical and Algebraic Methods in Programming}
 
@@ -9,18 +71,962 @@
 
 \begin{frontmatter}
 
-\title{}
+\title{Domain Theory Meets Interaction Trees:\\ Completeness for Combinations of Effects}
 
 \author{}
 \affiliation{organization={}}
 
 \begin{abstract}
+Interaction trees represent the executions of programs with effects as possibly infinite trees whose nodes are operations; what the operations do is given separately, by denotations in monads. We use interaction trees defined in domain theory, and combine effects through the coproduct of interaction-tree monads. Each effect is specified by axioms, which may have premises, possibly infinitely many. The axioms generate a precongruence on trees, closed under sequencing and least upper bounds, which is sound for every denotation in which the axioms are sound. Our main result is a completeness theorem for the combination of two effects: under four hypotheses, the precongruence relates two trees if and only if their denotations are ordered. The hypotheses hold when State, Exceptions, Reader or Writer is combined with Probability, Nondeterminism, free effects, or a combination already proved complete. Completeness has consequences that do not depend on the effects: the standard denotation is the most discriminating among those in which the axioms are sound, and combining two effects is conservative. The examples include two programs whose termination depends on an open conjecture, and a program whose denotation depends on the order in which its effects are combined. The development is mechanized in Rocq.
 \end{abstract}
 
 \begin{keyword}
+Interaction trees \sep Domain theory \sep Algebraic effects \sep Combination of effects \sep Completeness \sep Rocq
 \end{keyword}
 
 \end{frontmatter}
+
+\section{Introduction}
+\label{sec:intro}
+
+In programming languages, an \emph{effect} is commonly defined as anything that makes a program more than a mathematical function from its input to its output~\cite{Moggi91a}. Programs often combine several effects, such as a mutable state and probabilistic choice.
+
+\begin{example}
+\label{ex:hook}
+Consider the two programs in Figure~\ref{fig:hook}, written in a C-like syntax. The variable $x$ is a mutable state, and $\mathit{flip}(p)$ returns $\mathsf{true}$ with probability $p$, for a real number $p \in [0,1]$. The program $\mathit{flip\_while\_true}$ sets $x$ to $0$, increments $x$ as long as $\mathit{flip}(p)$ returns $\mathsf{true}$, and returns $x$; its result follows the geometric distribution. It need not terminate: an execution in which $\mathit{flip}(p)$ always returns $\mathsf{true}$ runs forever.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}[t]{.45\textwidth}
+\centering
+$\begin{array}[t]{l}
+\mathit{flip\_while\_true}() \ \{\\
+\quad x = 0;\\
+\quad \mathbf{while}\ (\mathit{flip}(p))\ \{\\
+\quad\quad x = x + 1\\
+\quad \}\\
+\quad \mathbf{return}\ x\\
+\}
+\end{array}$
+\end{minipage}%
+\begin{minipage}[t]{.45\textwidth}
+\centering
+$\begin{array}[t]{l}
+\mathit{geom}(n) \ \{\\
+\quad \mathbf{if}\ (\mathit{flip}(p))\ \{\\
+\quad\quad x = x + 1;\\
+\quad\quad \mathbf{return}\ \mathit{geom}(n+1)\\
+\quad \}\ \mathbf{else}\ \mathbf{return}\ n\\
+\}
+\end{array}$
+\end{minipage}
+\caption{\label{fig:hook} \textit{Flip while true}, and a recursive specification.}
+\end{figure}
+
+The recursive function $\mathit{geom}$ specifies the same distribution: it returns its argument $n$ when $\mathit{flip}(p)$ returns $\mathsf{false}$, and otherwise increments $x$ and calls itself on $n+1$. Its result does not depend on $x$. We formally prove that $\mathit{flip\_while\_true}$ is equivalent to the program $x = 0; \; \mathbf{return}\ \mathit{geom}(0)$. The proof is a derivation from axioms of the state, axioms of probabilistic choice, and axioms stating that the operations of the two effects commute; it computes no probability distribution.
+\end{example}
+
+In this paper, the executions of programs with effects are represented by \emph{interaction trees}: possibly infinite trees in which each node is an operation, such as reading or writing the state, or flipping a coin, with one subtree for each possible response of the operation. What an operation does is defined separately, by a \emph{denotation} in a monad. Throughout the paper, the monads are \emph{CPO-valued}: their computations form complete partial orders, whose least element represents non-termination. For instance, reading and writing the state have denotations in the state monad, and flipping a coin in a probability monad.
+
+The interaction trees of Xia et al.~\cite{itree19} generalize freer monads~\cite{KI15} coinductively. Their trees are a Rocq built-in coinductive type, and functions on trees, such as their denotations, are defined by Rocq built-in corecursion. The guardedness checker of Rocq requires inserting \emph{silent steps} in the trees, and trees are compared up to a weak bisimulation, which ignores the silent steps. Interaction trees are a foundation for verified semantics and interpreters in Rocq~\cite{Koh19,Silver23}, and choice trees~\cite{Chappe25} add nondeterminism.
+
+This paper is an extended version of~\cite{NR26}, in which we defined interaction trees in domain theory, as a completion of finite trees, compared by equality. Infinite trees are least upper bounds of their finite approximations, and recursion is given by least fixed points, which require no guard and no silent steps. That paper deals with single effects, each with a congruence generated by its equations and proved sound. A companion paper~\cite{NR27}, submitted, deals with higher-order effects, whose operations take or return trees: its trees are solutions of domain equations, it combines effects through a coproduct derived from freeness, and it defines program logics. Here, the effects are first-order: the arguments and the responses of operations are elements of sets, and the trees are those of~\cite{NR26}. The present paper is about completeness: the precongruence, the completeness theorem for combinations of two effects, its instances and its consequences are not in~\cite{NR26,NR27}. The three papers are compared in Section~\ref{sec:related}.
+
+Each effect has its own denotation and its own \emph{axioms} between trees of that effect. An axiom relates trees with variables at their leaves, and may have premises, possibly infinitely many. The \emph{precongruence} of an effect is the least preorder on trees that satisfies the instances of the axioms, is closed under sequencing and under least upper bounds of directed sets, and has the undefined tree below every tree. Closure under least upper bounds reduces inequations between infinite trees to inequations between their finite approximations. The precongruence is \emph{sound}: related trees have ordered denotations, for every denotation in which the axioms are sound.
+
+Effects are combined through the coproduct of interaction-tree monads: the trees over two effects form the coproduct of the monads of trees over each effect, and the denotations of the two effects determine the denotation of their combination. The axioms of each effect are kept, through the injections of the coproduct, and axioms relating the two effects may be added. As in the work of Hyland, Plotkin and Power~\cite{HPP02,HPP06}, the \emph{sum} of two effects adds no such axiom, and their \emph{tensor} adds equations stating that the operations of the two effects commute.
+
+The main result is a completeness theorem for the combination of two effects: under four hypotheses, the precongruence of the combination relates two trees if and only if their denotations are ordered. The hypotheses are the soundness of the precongruence, the completeness of the second effect alone, a normal form in which the trees of the second effect lie between two layers of the first effect, and a condition under which the denotation compares normal forms through their trees of the second effect. The completeness of the first effect alone is not a hypothesis. The hypotheses hold when the first effect is State, Exceptions, Reader or Writer, and the second effect is Probability, Nondeterminism, a free effect, the effect without operations, or a combination already proved complete. In particular, the tensor of State and Probability is complete: the two programs of Example~\ref{ex:hook} have equal denotations, hence they are related in both directions (Section~\ref{sec:flip}). Completeness has consequences that do not depend on the effects: the standard denotation is the most discriminating among those in which the axioms are sound, and, under conditions on the two effects, combining them is conservative: the combination adds no inequation between trees of one effect.
+
+\paragraph{Contributions}
+To the best of our knowledge, the following are new.
+\begin{itemize}
+\item A precongruence on domain-theoretic interaction trees, generated by axioms with possibly infinitely many premises, for one effect and for combinations of effects, and sound for every denotation in which the axioms are sound.
+\item A completeness theorem for the combination of two effects, whose hypotheses do not include the completeness of the first effect alone.
+\item Instances of the theorem: State, Exceptions, Reader and Writer, combined with Probability, Nondeterminism, free effects, the effect without operations, and combinations already proved complete. Among the second effects, Probability is complete for infinite trees, with the axioms of barycentric algebras and a continuity axiom.
+\item Consequences of completeness: the standard denotation is the most discriminating, and combining two effects is conservative, for infinite trees with an undefined tree, least upper bounds and an order. Conservativity itself is known for equational theories and for monads on sets (Section~\ref{sec:consequences}).
+\item Four examples: (i) the two programs of Figure~\ref{fig:hook} are proved equivalent; (ii) a loop that flips a fair coin twice until the two results differ, and then returns the first one, is proved equivalent to one flip, by the continuity axiom, since the loop terminates with probability~$1$ whereas none of its finite approximations does; (iii) two programs that compute the Syracuse sequence, whose termination is an open conjecture, are proved equivalent; (iv) a program that counts heads until the first tails, and then raises an exception, is read in two combinations of Exceptions, State and Probability: in one, the count remains in the state when the exception is raised; in the other, the exception erases it.
+\end{itemize}
+
+\paragraph{Companion Development}
+For readability, the paper shows no Rocq code. Our Rocq development is at \url{https://github.com/thevlad-dotcom/comp_itreedomain}. It is built on the domain-theory library that we developed in~\cite{jlamp24} and extended in~\cite{NR26}. It has about $28{,}800$ lines (counted using \texttt{rocq~wc}), including $10{,}700$ in this library. All definitions, examples and results of the paper are mechanized, with no unfinished proofs. The proofs use the following axioms of the Rocq standard library: excluded middle, propositional and functional extensionality, proof irrelevance, uniqueness of identity proofs, and constructive indefinite description. The results involving Probability moreover use Rocq's library of real numbers, including its two additional axioms.
+
+\paragraph{Organization}
+Section~\ref{sec:domain} gives the background on domain theory, and Section~\ref{sec:monads} the CPO-valued monads and monad transformers used in the paper. Section~\ref{sec:itree} defines interaction trees, their monad structure and their denotations, and Section~\ref{sec:coprod} defines CPO-valued monad morphisms and the coproduct of interaction trees. Section~\ref{sec:prec} defines the precongruence of an effect and of a combination of effects, and proves it sound. Section~\ref{sec:theorem} states and proves the completeness theorem, Section~\ref{sec:instances} gives its instances, and Section~\ref{sec:consequences} its consequences. Section~\ref{sec:examples} presents the examples. Section~\ref{sec:related} discusses related work, and Section~\ref{sec:conclusion} concludes.
+
+\section{Elements of Domain Theory}
+\label{sec:domain}
+
+This section reviews the background on domain theory used in the paper, drawing from standard textbooks~\cite{domains_and_lambda_calculi,mathematical_theory_of_domains,winskel93} and from our earlier work~\cite{jlamp24}. Our Rocq development formalizes a superset of these results.
+
+\subsection{Orders and Continuous Functions}
+All the orders of the paper are \emph{definition} orders: $x \preceq y$ means that $x$ is at most as defined as $y$, and a least element $\bot$ is undefined. A \emph{pointed partial order} (PPO) $(C,\preceq,\bot)$ is a poset with a least element $\bot$; it is \emph{flat} when $c \preceq c'$ iff $c = \bot$ or $c = c'$. A set $S \subseteq C$ is \emph{directed} if $S \neq \emptyset$ and any two elements of $S$ have an upper bound in $S$; $\lub \ S$ denotes the least upper bound of $S$. A \emph{directed complete partial order} (DCPO) is a poset in which every directed set has a $\lub$, and a \emph{complete partial order} (CPO) is a DCPO that is also a PPO; flat PPOs are CPOs. An element $c^\circ$ of a DCPO is \emph{compact} when, for all directed sets $S$, $c^\circ \preceq \lub \ S$ implies $c^\circ \preceq c$ for some $c \in S$. A DCPO is \emph{algebraic} (an ADCPO) when every element is the $\lub$ of the directed set of the compacts below it; an ACPO is a CPO that is algebraic.
+
+These orders are closed under generalized Cartesian products $\Pi_{j \in J} C_j$, ordered pointwise, with $\lub$s computed pointwise; in particular, they are closed under exponentiation by a set $J$, i.e., under $J \to C$. A function between DCPOs is \emph{continuous} when it is monotonic and commutes with the $\lub$s of directed sets.
+
+\subsection{Completion}
+\label{sec:comp}
+A \emph{completion} of a poset $(C^\circ,\preceq^\circ)$ is an ADCPO whose poset of compacts is isomorphic to $(C^\circ,\preceq^\circ)$; for a PPO, it is an ACPO. Completions exist, for instance by the ideal completion, and are unique up to isomorphism. Completion also applies to functions: if $(D,\preceq)$ and $(C,\preceq)$ are completions of $(D^\circ,\preceq^\circ)$ and $(C^\circ,\preceq^\circ)$, then every monotonic $f^\circ : D^\circ \to C^\circ$ has a unique continuous extension $f : D \to C$, its \emph{completion}, given by $f \ d = \lub \, \{f^\circ \ d^\circ \mid d^\circ \in D^\circ, \ d^\circ \preceq d\}$.
+
+\subsection{Kleene's Fixpoint Theorem}
+\label{sec:kleene}
+If $(C,\preceq,\bot)$ is a CPO and $\Phi : C \to C$ is continuous, then $\Phi$ has the least fixpoint $\mu \Phi = \lub \, \{\Phi^n \ \bot \mid n \in \N\}$. With $C = A \to B$, for a set $A$ and a CPO $B$, this defines possibly partial functions $\mu \Phi : A \to B$ in the total language of Rocq; a function $f$ is partial when $f \ a = \bot$ for some $a$. For example, the $\bind$ and $\fold$ functions on interaction trees, and while-loops, are defined in this way.
+Continuity is proved by combining elementary results~\cite{winskel93}: constant and identity functions are continuous, and so are compositions of continuous functions and completions of monotonic functions; a function on a product is continuous iff it is continuous in each argument. We also use the following characterization, for functionals $\Phi : (A \to B) \to (A \to B)$ with $A$ a set and $B$ a CPO: $\Phi$ is continuous iff it is monotonic and, for all directed sets $S \subseteq A \to B$, $\Phi \, (\lambda a . \; \lub \, \{g \ a \mid g \in S\}) = \lambda a . \; \lub \, \{\Phi \ g \ a \mid g \in S\}$. This condition only involves $\lub$s in $B$.
+
+\subsection{Knaster-Tarski's Fixpoint Theorem}
+\label{sec:tarski}
+For a set $Q$, every monotonic function $\Phi : 2^Q \to 2^Q$ has a greatest fixpoint $\nu \Phi = \bigcup \{P \subseteq Q \mid P \subseteq \Phi \ P\}$, which is \emph{coinductively defined} by $\Phi$. The property ``$P \subseteq \Phi \ P$ implies $P \subseteq \nu \Phi$'' is the \emph{coinduction principle} of $\nu \Phi$. We use it to encode coinductive predicates and proofs in Rocq, as an alternative to the builtin coinduction of the proof assistant.
+
+\subsection{Coinductive Types as Labelled Partial Containers}
+\label{sec:lpc}
+In earlier work~\cite{jlamp24}, we encoded coinductive types as completions of inductive types endowed with definition orders. The resulting types are kin to (unary) \emph{containers}~\cite{DBLP:journals/tcs/AbbottAG05}, with one main difference: they are ordered, and are inhabited not only by fully defined terms, but also by their partially defined approximations. The \emph{carrier} $\floor{f}$ of a function $f : X \to Y$, where $Y$ contains $\bot$, is the pre-image by $f$ of $Y \setminus \{\bot\}$.
+
+\begin{definition}[Finite Labelled Partial Container, Definition Order]
+\label{def:flpc}
+Given a set $A$ of \emph{shapes} and, for each $a \in A$, a set $L \ a$ of \emph{labels} and a set $B \ a$ of \emph{positions}, the \emph{finite labelled partial container} (FLPC) $C^\circ$ is the set inductively defined by the rules: $\bot \in C^\circ$, and, for all $a \in A$, $l \in L \ a$, and $f : B \ a \to C^\circ$ such that $\floor{f}$ is finite, $\node^\circ \ a \ l \ f \in C^\circ$. Its \emph{definition order} $\preceq^\circ$ is inductively defined by $\bot \preceq^\circ c^\circ$ for all $c^\circ \in C^\circ$, and $\node^\circ \ a \ l \ f \preceq^\circ \node^\circ \ a \ l \ f'$ whenever $f \ b \preceq^\circ f' \ b$ for all $b \in B \ a$.
+\end{definition}
+
+The completion of the PPO $(C^\circ,\preceq^\circ,\bot)$ is an ACPO $(C,\preceq,\bot)$, called a \emph{labelled partial container} (LPC); we use the completion whose compacts are the elements of $C^\circ$. For $a \in A$, let $K_a$ be the set $B \ a \to C$, ordered pointwise. By completion, each $\node^\circ \ a \ l$ extends to a continuous function $\node \ a \ l : K_a \to C$, and $C$ behaves like a coinductive type:
+\begin{itemize}
+\item every $c \in C$ is either $\bot$ or $\node \ a \ l \ f$ for unique $a \in A$, $l \in L \ a$ and $f \in K_a$;
+\item by Knaster-Tarski's theorem, $\preceq$ has a coinductive characterization: it is the greatest relation $R \subseteq C \times C$ such that, for all $(c,c') \in R$, $c = \bot$ or there exist $a$, $l$, $f$ and $f'$ with $c = \node \ a \ l \ f$, $c' = \node \ a \ l \ f'$ and $((f \ b),(f' \ b)) \in R$ for all $b \in B \ a$;
+\item consequently, equality on $C$ satisfies a \emph{coinduction principle}: to prove $c = c'$, it is enough to find $R \subseteq C \times C$ with $(c,c') \in R$ such that, for all $(u,v) \in R$, either $u = v = \bot$, or $u = \node \ a \ l \ f$ and $v = \node \ a \ l \ f'$ with $((f \ b),(f' \ b)) \in R$ for all $b \in B \ a$. Such a relation $R$ is a \emph{bisimulation}; $R$ and its converse are included in $\preceq$, which is antisymmetric, so bisimilar elements are equal.
+\end{itemize}
+
+\section{CPO-valued Monads}
+\label{sec:monads}
+
+A \emph{CPO-valued monad} is a monadic structure whose values are organized as a CPO; it contains an undefined value $\bot$, and may contain partially and fully defined values. All the monadic structures of this paper, including interaction trees, are CPO-valued monads. Similar notions, with variations (strictness of $\bind$, $\omega$-CPOs instead of CPOs, \ldots) have recently been used~\cite{DBLP:conf/ecoop/DagninoGZ25,DBLP:conf/esop/GavazzoTV24,DBLP:journals/pacmpl/Kavvos25}.
+
+\begin{definition}
+\label{def:cpo_monad}
+A \emph{CPO-valued monad} is a structure $(M, \ret, \bind)$ where $M : \Set \to \CPO$ maps sets to CPOs, and, for all sets $X$ and $Y$, $\ret_X : X \to M \ X$ and $\bind_{X,Y} : M \ X \to (X \to M \ Y) \to M \ Y$ are functions such that, with the notation $\mdo{x \leftarrow m; \; m'} \triangleq \bind_{X,Y} \, m \, (\lambda x . \, m')$:
+\begin{itemize}
+\item $\bind$ is continuous in each of its arguments, the second one ranging over the CPO $X \to M \ Y$;
+\item $\bind$ is \emph{strict}: $\mdo{x \leftarrow \bot; \; k \ x} = \bot$ for all $k : X \to M \ Y$;
+\item $\ret$ and $\bind$ satisfy the monad laws: $\mdo{x \leftarrow m; \; \ret \ x} = m$, $\mdo{x' \leftarrow \ret_X \ x; \; f \ x'} = f \ x$, and $\mdo{y \leftarrow (\mdo{x \leftarrow m; \; f \ x}); \; g \ y} = \mdo{x \leftarrow m; \; \mdo{y \leftarrow f \ x; \; g \ y}}$.
+\end{itemize}
+\end{definition}
+
+The function $M$ is not an endofunctor on CPOs: it maps sets to CPOs, and it maps each function $f : X \to Y$ to the continuous function that sends $m$ to $\mdo{x \leftarrow m; \; \ret \ (f \ x)}$. Requiring endofunctors on CPOs would bring more implementation work without much practical benefit; hence, we pragmatically choose this hybrid notion. For sets $X$ and $Y$, $X + Y$ denotes their disjoint sum, with injections $\inl$ and $\inr$, and $\mathbf{1}$ denotes the set with exactly one element, $\ttt$.
+
+\begin{example}
+\label{ex:while}
+While-loops are defined at this abstract level. For $m \in M \ \bool$ and $b \in M \ \mathbf{1}$, the loop $\while \ m \ b$ is the least fixpoint, given by Kleene's theorem, of a continuous function on $M \ \mathbf{1}$, and satisfies
+$$
+\while \ m \ b = \mdo{x \leftarrow m;
+\begin{cases}
+b; \; \while \ m \ b & \text{if } x = \true \\
+\ret \ \ttt & \text{if } x = \false
+\end{cases}}
+$$
+\end{example}
+
+\begin{example}[CPO-valued monads]
+\label{ex:prob}
+The following CPO-valued monads are used in the paper.
+\begin{itemize}
+\item The \emph{option} monad maps each set $X$ to the flat CPO $X \cup \{\bot\}$, with $\ret \ x = x$, and $\mdo{x \leftarrow m; \; f \ x}$ equal to $\bot$ if $m = \bot$ and to $f \ m$ otherwise.
+\item The \emph{continuation} monad, for a CPO $R$, maps each set $X$ to the CPO $\cont_R \ X$ of the continuous functions from $X \to R$ to $R$, with $\ret \ x = \lambda k . \; k \ x$ and $\mdo{x \leftarrow m; \; f \ x} = \lambda k . \; m \ (\lambda x . \; f \ x \ k)$.
+\item The \emph{probability} monad $M_P$ is the continuation monad for the CPO $[0,1]$~\cite{Audebaud09}. Its primitive $\flip \ p = \lambda k . \; p \ (k \ \true) + (1-p) \ (k \ \false)$ is a Bernoulli trial with success probability $p$.
+\end{itemize}
+The continuity requirements are discharged with the techniques of Section~\ref{sec:kleene}.
+\end{example}
+
+A CPO-valued monad transformer maps a CPO-valued monad $M$, with return $\ret_M$ and bind $\bind_M$, to a CPO-valued monad $T \ M$, with a \emph{lift} of the computations of $M$ and primitives for its effect.
+
+\begin{example}[CPO-valued monad transformers]
+\label{ex:statet}
+The paper uses four transformers. In each case, we give the CPO of computations with values in $X$, $\ret$, $\bind$, the lift of $c \in M \ X$, and the primitives.
+\begin{itemize}
+\item \emph{State}, for a set $S$, with $\statet_S^M \ X = S \to M (X \times S)$, the return $\ret \ x = \lambda s . \; \ret_M (x, s)$, the bind $\mdo{x \leftarrow m; \; f \ x} = \lambda s . \; \mdo{(x, s') \leftarrow m \ s; \; f \ x \ s'}$, the lift $\lift \ c = \lambda s . \; \mdo{x \leftarrow c; \; \ret_M (x, s)}$, and the primitives $\get = \lambda s . \; \ret_M (s, s)$ and $\sput \ s' = \lambda s . \; \ret_M (\ttt, s')$.
+\item \emph{Exceptions}, for a set $\mathit{Exc}$, with $\mathit{ExcT}_{\mathit{Exc}}^M \ X = M (X + \mathit{Exc})$, the return $\ret \ x = \ret_M (\inl \ x)$, a bind that applies $f$ to the values $\inl \ x$ and passes the exceptions $\inr \ e$ on, the lift $\lift \ c = \mdo{x \leftarrow c; \; \ret_M (\inl \ x)}$, and the primitive $\mathit{raise} \ e = \ret_M (\inr \ e)$.
+\item \emph{Reader}, for a set $\mathit{Env}$, with $\mathit{ReaderT}_{\mathit{Env}}^M \ X = \mathit{Env} \to M \ X$, the return $\ret \ x = \lambda r . \; \ret_M \ x$, the bind $\mdo{x \leftarrow m; \; f \ x} = \lambda r . \; \mdo{x \leftarrow m \ r; \; f \ x \ r}$, the lift $\lift \ c = \lambda r . \; c$, and the primitive $\mathit{ask} = \lambda r . \; \ret_M \ r$.
+\item \emph{Writer}, for a monoid $(W, \cdot, 1)$, with $\mathit{WriterT}_W^M \ X = M (X \times W)$, the return $\ret \ x = \ret_M (x, 1)$, the bind $\mdo{x \leftarrow m; \; f \ x} = \mdo{(x, w) \leftarrow m; \; \mdo{(y, w') \leftarrow f \ x; \; \ret_M (y, w \cdot w')}}$, the lift $\lift \ c = \mdo{x \leftarrow c; \; \ret_M (x, 1)}$, and the primitive $\mathit{tell} \ w = \ret_M (\ttt, w)$.
+\end{itemize}
+\end{example}
+
+\begin{example}[The powerset CPO-valued monad]
+\label{ex:pset}
+Nondeterminism is modelled by sets of possible results. The powerset monad $\mathcal{P}$ maps each set $X$ to the CPO of subsets of $X$, ordered by inclusion, with least element $\emptyset$ and union as $\lub$; $\ret \ x = \{x\}$ and $\mdo{x \leftarrow m; \; f \ x} = \bigcup_{x \in m} f \ x$.
+\end{example}
+
+\section{Interaction Trees}
+\label{sec:itree}
+
+We now define interaction trees and their monadic structure. The encoding of interaction trees as LPCs is hidden in Rocq: users manipulate interaction trees without knowing how they are encoded.
+
+\subsection{Definition}
+\label{sec:itreecont}
+
+\begin{definition}[Finite Interaction Tree]
+Let $F : \Set \to \Set$ be a partial function, the \emph{effect signature}, and $X$ a set. The set $\itree^\circ \ F \ X$ of \emph{finite interaction trees} is inductively defined by the rules: $\bot \in \itree^\circ \ F \ X$; $\pure^\circ_X \ x \in \itree^\circ \ F \ X$ for all $x \in X$; and $\impure^\circ_Y \ \fy \ k \in \itree^\circ \ F \ X$ for all $Y \in \Set$, $\fy \in F \ Y$ and $k : Y \to \itree^\circ \ F \ X$ such that $\floor{k}$ is finite.
+\end{definition}
+
+We call the elements $\fy \in F \ Y$ \emph{operations}, with a result in $Y$. We speak informally of $\Set$ and of partial functions from $\Set$ to $\Set$; the Rocq development relies on its universe polymorphism to avoid size issues. Finite interaction trees are encoded as an FLPC with the set of shapes $\mathbf{1} + \Set$, the positions $B \ (\inl \ \ttt) = \emptyset$ and $B \ (\inr \ Y) = Y$, and the labels $L \ (\inl \ \ttt) = X$ and $L \ (\inr \ Y) = F \ Y$: $\pure^\circ_X \ x$ is $\node^\circ \ (\inl \ \ttt) \ x$ applied to the empty function, and $\impure^\circ_Y \ \fy \ k$ is $\node^\circ \ (\inr \ Y) \ \fy \ k$.
+
+\begin{definition}[Interaction Trees]
+\label{def:itree}
+For an effect signature $F$ and a set $X$, $\itree \ F \ X$ is the LPC obtained by completing the FLPC of $\itree^\circ \ F \ X$. The constructors $\impure^\circ_Y \ \fy$ are completed to functions $\impure_Y \ \fy$, continuous in the continuation, and $\pure^\circ_X$ is renamed $\pure_X$.
+\end{definition}
+
+Thus, $(\itree \ F \ X,\preceq,\bot)$ is an ACPO, and every $t \in \itree \ F \ X$ is either $\bot$, or $\pure_X \ x$ for a unique $x \in X$, or $\impure_Y \ \fy \ k$ for unique $Y$, $\fy \in F \ Y$ and $k : Y \to \itree \ F \ X$. The trees have arbitrary breadth and possibly infinite depth: their leaves are $\bot$ or $\pure_X \ x$, and their nodes $\impure_Y \ \fy \ k$ have the label $\fy$ and the subtrees $k \ y$, for $y \in Y$. Section~\ref{sec:lpc} gives the following.
+
+\begin{lemma}
+\label{lem:coindord}
+For all $X \in \Set$, the order $\preceq$ on $\itree \ F \ X$ is the greatest relation $R \subseteq \itree \ F \ X \times \itree \ F \ X$ such that, for all $(t,t') \in R$, either $t = \bot$, or $t = t' = \pure_{X} \ x$ for some $x \in X$, or there exist $Y \in \Set$, $\fy \in F \ Y$, and $k,k' : Y \to \itree \ F \ X$ such that $t = \impure_Y \ \fy \ k$, $t' = \impure_Y \ \fy \ k'$ and $((k \ y), (k' \ y)) \in R$ for all $y \in Y$.
+\end{lemma}
+
+\begin{lemma}[Coinduction Principle]
+\label{lem:coind}
+Given $t,t' \in \itree \ F \ X$, in order to prove $t = t'$ it is enough to find $R \subseteq \itree \ F \ X \times \itree \ F \ X$ with $(t,t') \in R$ and prove that for all $(u,v) \in R$, $u = v = \bot$, or $u = v = \pure_X \ x$ for some $x \in X$, or $u = \impure_Y \ \fy \ k$, $v = \impure_Y \ \fy \ k'$ for some $Y \in \Set$, $\fy \in F \ Y$, and $k,k' : Y \to \itree \ F \ X$, such that $((k \ y), (k' \ y)) \in R$ for all $y \in Y$.
+\end{lemma}
+
+Equalities of interaction trees are proved in this way, without the builtin coinduction of Rocq.
+
+\begin{example}[Probability and State]
+\label{ex:prob_effect}
+\label{ex:state_effect}
+The effect signature $\mathit{Prob}$ of probabilistic choice is defined only on Booleans: $\mathit{Prob} \ \bool = \{\flipeff \ p \mid p \in [0,1]\}$. The effect signature $\mathit{State}_S$, for a set $S$ of states, is defined only on $S$ and $\mathbf{1}$: $\mathit{State}_S \ S = \{\geteff\}$ and $\mathit{State}_S \ \mathbf{1} = \{\sputeff \ s \mid s \in S\}$.
+\end{example}
+
+\begin{example}[Other effect signatures]
+\label{ex:other_effects}
+The effect signature of Exceptions, for a set $\mathit{Exc}$, is defined only on $\emptyset$, with $\mathit{Except}_{\mathit{Exc}} \ \emptyset = \{\mathbf{raise} \ e \mid e \in \mathit{Exc}\}$; a node labelled $\mathbf{raise} \ e$ has no subtrees. Reader, for a set $\mathit{Env}$: $\mathit{Reader}_{\mathit{Env}} \ \mathit{Env} = \{\mathbf{ask}\}$. Writer, for a monoid $(W,\cdot,1)$: $\mathit{Writer}_W \ \mathbf{1} = \{\mathbf{tell} \ w \mid w \in W\}$. Nondeterminism: $\mathit{Nondet} \ \bool = \{\mathbf{choice}\}$. The effect signature $\mathit{Empty}$ is defined nowhere: the trees in $\itree \ \mathit{Empty} \ X$ are $\bot$ and $\pure_X \ x$ for $x \in X$.
+\end{example}
+
+\begin{definition}[Trigger]
+\label{def:trigger}
+The \emph{trigger} of an operation $\fy \in F \ Y$ is the tree $\trigger \ \fy = \impure_Y \ \fy \ \pure_Y$.
+\end{definition}
+
+In the sequel, an operation $\fy$ used as a tree stands for $\trigger \ \fy$, as in $\mdo{s \leftarrow \geteff; \; \sputeff \ s}$.
+
+\subsection{Monadic Structure, Fold and Denotations}
+\label{sec:fbind}
+
+The interaction trees $\itree \ F$ form a CPO-valued monad, with $\ret_X = \pure_X$ and a function $\bind : \itree \ F \ X \to (X \to \itree \ F \ Y) \to \itree \ F \ Y$ such that $\bind \ \bot \ f = \bot$, $\bind \ (\pure_X \ x) \ f = f \ x$, and $\bind \ (\impure_Z \ \fz \ k) \ f = \impure_Z \ \fz \ (\lambda z . \; \bind \ (k \ z) \ f)$. The function $\bind$ is defined, in uncurried form, as the least fixpoint of a functional given by these three equations, by Kleene's theorem; the continuity of the functional, and that of $\bind$ in both arguments, are proved with the techniques of Section~\ref{sec:kleene}. Strictness is the first equation. The monad laws are proved with the coinduction principle (Lemma~\ref{lem:coind}); hence, they are Rocq equalities, in contrast to~\cite{itree19}, where monad laws only hold up to a weak bisimulation.
+
+\label{sec:ffold}
+Similarly, for a set $X$, a CPO $Y$, a function $f : X \to Y$, and functions $g_Z : F \ Z \to (Z \to Y) \to Y$ such that each $g_Z \ \fz$ is continuous, the function $\fold \ f \ g : \itree \ F \ X \to Y$ is the least fixpoint of the functional given by the equations $\fold \ f \ g \ \bot = \bot$, $\fold \ f \ g \ (\pure_X \ x) = f \ x$ and $\fold \ f \ g \ (\impure_Z \ \fz \ k) = g_Z \ \fz \ (\lambda z . \; \fold \ f \ g \ (k \ z))$; it is continuous. The \emph{denotations} of interaction trees are given by $\fold \; \ret \; g$, where $g$ interprets each operation in a concrete monad, typically one implementing the effect of the tree. When $g$ is fixed, we write $\sem{m}$ for $\fold \; \ret \; g \; m$, the \emph{denotation} of $m$.
+
+\begin{example}[Denotations]
+\label{ex:prob_den}
+\label{ex:state_den}
+\label{ex:den_other}
+The operations are interpreted by the primitives of the monads of Section~\ref{sec:monads}: $g \ (\flipeff \ p) = \lambda k . \; \mdo{b \leftarrow \flip \ p; \; k \ b}$ in the probability monad; $g \ \geteff = \lambda k . \lambda s . \; k \ s \ s$ and $g \ (\sputeff \ s') = \lambda k . \lambda s . \; k \ \ttt \ s'$ in $\statet_S^M$; $g \ (\mathbf{raise} \ e) = \lambda k . \; \mathit{raise} \ e$ in $\mathit{ExcT}_{\mathit{Exc}}^M$; $g \ \mathbf{ask} = \lambda k . \lambda r . \; k \ r \ r$ in $\mathit{ReaderT}_{\mathit{Env}}^M$; $g \ (\mathbf{tell} \ w) = \lambda k . \; \mdo{u \leftarrow \mathit{tell} \ w; \; k \ u}$ in $\mathit{WriterT}_W^M$; and $g \ \mathbf{choice} = \lambda k . \; (k \ \true) \cup (k \ \false)$ in $\mathcal{P}$.
+\end{example}
+
+\section{Monad Morphisms and Coproduct}
+\label{sec:coprod}
+
+Monads are commonly used to model computational effects, and combining effects requires combining monads. Besides distributive laws~\cite{Beck69} and monad transformers~\cite{Moggi91b}, a canonical solution is the coproduct of monads~\cite{LG02}. This section defines CPO-valued monad morphisms and coproducts, shows that denotations and lifts are CPO-valued monad morphisms, and constructs the coproduct of interaction trees.
+
+\begin{definition}
+\label{def:mmor}
+Given two CPO-valued monads $M$ and $N$, with return and bind written $\ret^{M}$, $\bind^{M}$ and $\ret^{N}$, $\bind^{N}$, a \emph{CPO-valued monad morphism} $\theta : M \to N$ is a family of strict continuous functions $\theta_X : M \ X \to N \ X$, for all sets $X$, such that $\theta_X \ (\ret^{M} x) = \ret^{N} x$ and $\theta_Y \ (\mdo{x \leftarrow m; \; f \ x}) = \mdo{x \leftarrow \theta_X \ m; \; \theta_Y \ (f \ x)}$ for all $m \in M \ X$ and $f : X \to M \ Y$.
+\end{definition}
+
+\begin{definition}
+\label{def:coprod}
+Given two CPO-valued monads $N_1$ and $N_2$, their \emph{coproduct} is a CPO-valued monad $N_1 + N_2$ equipped with CPO-valued monad morphisms $\iota_1 : N_1 \to N_1 + N_2$ and $\iota_2 : N_2 \to N_1 + N_2$ such that, for every CPO-valued monad $M$ and all CPO-valued monad morphisms $\theta_1 : N_1 \to M$ and $\theta_2 : N_2 \to M$, there is a unique CPO-valued monad morphism $[\theta_1,\theta_2] : N_1 + N_2 \to M$ with $[\theta_1,\theta_2] \circ \iota_1 = \theta_1$ and $[\theta_1,\theta_2] \circ \iota_2 = \theta_2$.
+\end{definition}
+
+\label{sec:denmor}
+The denotations of Section~\ref{sec:ffold} are CPO-valued monad morphisms when their parameter $g$ is compatible with $\bind$.
+
+\begin{lemma}
+\label{lem:denmor}
+Let $F$ be an effect signature, $M$ a CPO-valued monad, and $g$ a family of functions $g_{X,Z} : F \ Z \to (Z \to M \ X) \to M \ X$, for all sets $X$ and $Z$, such that each $g_{X,Z} \ \fz$ is continuous and
+$$
+g_{Y,Z} \ \fz \ (\lambda z . \; \mdo{x \leftarrow k \ z; \; f \ x}) \; = \; \mdo{x \leftarrow g_{X,Z} \ \fz \ k; \; f \ x}
+$$
+for all sets $X, Y, Z$, $\fz \in F \ Z$, $k : Z \to M \ X$ and $f : X \to M \ Y$. Then the functions $\fold \; \ret \; g : \itree \ F \ X \to M \ X$ form a CPO-valued monad morphism $\itree \ F \to M$.
+\end{lemma}
+
+The denotations of Example~\ref{ex:prob_den} satisfy the hypotheses of Lemma~\ref{lem:denmor}. Moreover, for each transformer $T$ of Example~\ref{ex:statet} and each CPO-valued monad $M$, the lift is a CPO-valued monad morphism from $M$ to $T \ M$.
+
+Coproducts do not exist for all monads, but the coproduct of interaction-tree CPO-valued monads exists, and is constructed as the coproduct of free monads~\cite{Swierstra08}. For effect signatures $F_1$ and $F_2$, it is $\itree \ (F_1 + F_2)$, where $F_1 + F_2 = \lambda X . \; F_1 \ X + F_2 \ X$ contains the operations of both signatures, tagged by $\inl$ and $\inr$. The injections tag the operations:
+$$
+\begin{array}{l}
+\iota_1 \ m = \fold \; \ret \; (\lambda \fy . \; \lambda k . \; \impure \ (\inl \ \fy) \ k) \; m,\\
+\iota_2 \ m = \fold \; \ret \; (\lambda \fy . \; \lambda k . \; \impure \ (\inr \ \fy) \ k) \; m.
+\end{array}
+$$
+Given a CPO-valued monad $M$ and CPO-valued monad morphisms $\theta_1 : \itree \ F_1 \to M$ and $\theta_2 : \itree \ F_2 \to M$, the unique CPO-valued monad morphism $[\theta_1,\theta_2]$ is $\fold \; \ret \; h$, where $h \ (\inl \ \fy) = \lambda k . \; \mdo{y \leftarrow \theta_1 \ (\trigger \ \fy); \; k \ y}$ and $h \ (\inr \ \fy) = \lambda k . \; \mdo{y \leftarrow \theta_2 \ (\trigger \ \fy); \; k \ y}$: it interprets the operations of $F_1$ by $\theta_1$ and those of $F_2$ by $\theta_2$. The injections are CPO-valued monad morphisms, and the construction satisfies the universal property of Definition~\ref{def:coprod}. For instance, $\itree \ \mathit{ProbState}_S$, with $\mathit{ProbState}_S = \mathit{State}_S + \mathit{Prob}$, is the coproduct of $\itree \ \mathit{State}_S$ and $\itree \ \mathit{Prob}$.
+
+\section{Precongruence and Soundness}
+\label{sec:prec}
+
+Interaction trees do not interpret their operations: two different trees may describe computations that should not be distinguished, or that should be ordered. The axioms of an effect state which trees are related. This section defines the precongruence generated by axioms, first for one effect and then for a combination of two effects, and shows that it is sound for every CPO-valued monad morphism for which the axioms are sound.
+
+\subsection{Axioms}
+\label{sec:axioms}
+
+An effect is given by an effect signature and a set of axioms. An axiom relates trees whose values are variables; it may have premises.
+
+\begin{definition}[Axiom, Equation]
+\label{def:axiom}
+Let $F$ be an effect signature. An \emph{axiom} over $F$ consists of a set $V$ of \emph{variables}, a set $J$ of indices, a pair $(l_j, r_j)$ of trees in $\itree \ F \ V$ for each $j \in J$, called the \emph{premises}, and a pair $(l, r)$ of trees in $\itree \ F \ V$, called the \emph{conclusion}. An \emph{equation} $l \approx r$, for $l, r \in \itree \ F \ V$, stands for the two axioms without premises whose conclusions are $(l, r)$ and $(r, l)$.
+\end{definition}
+
+We write a pair $(l, r)$ as $l \lesssim r$, and an axiom as $(l_j \lesssim r_j)_{j \in J} \Rightarrow l \lesssim r$. The set $J$ may be empty or infinite. An axiom is used through its instances, which replace each leaf $\pure_V \ v$ by a tree; hence, variables only occur at the leaves.
+
+\begin{definition}[Instance]
+\label{def:instance}
+Let $F$ and $G$ be effect signatures and $\iota$ a family of functions $\iota_Y : \itree \ F \ Y \to \itree \ G \ Y$, for all sets $Y$. Consider an axiom over $F$ with variables $V$, a set $X$, and a \emph{substitution} $\sigma : V \to \itree \ G \ X$. The \emph{instance} of the axiom through $\iota$ for $\sigma$ is obtained by replacing each pair $(l', r')$ of the axiom, premise or conclusion, by the pair of trees in $\itree \ G \ X$
+$$
+(\mdo{v \leftarrow \iota_V \ l'; \; \sigma \ v}, \; \mdo{v \leftarrow \iota_V \ r'; \; \sigma \ v}).
+$$
+\end{definition}
+
+In this paper, $\iota$ is either the identity, for the axioms of one effect, or a coproduct injection of Section~\ref{sec:coprod}, for the axioms of an effect in a combination.
+
+We write $m; \, m'$ for $\mdo{x \leftarrow m; \; m'}$ when $x$ does not occur in $m'$. Recall from Section~\ref{sec:itree} that an operation used as a tree stands for its trigger.
+
+\begin{example}[The axioms of State]
+\label{ex:state_axioms}
+The axioms of State, over the effect signature $\mathit{State}_S$ of Example~\ref{ex:state_effect}, are the following equations, for all $s, t \in S$:
+$$
+\begin{array}{ll}
+\text{(S1)} & \sputeff \ s; \; \sputeff \ t \;\approx\; \sputeff \ t\\
+\text{(S2)} & \sputeff \ s; \; \geteff \;\approx\; \sputeff \ s; \; \pure_S \ s\\
+\text{(S3)} & \mdo{s \leftarrow \geteff; \; \sputeff \ s} \;\approx\; \pure_{\mathbf{1}} \ \ttt\\
+\text{(S4)} & \mdo{s \leftarrow \geteff; \; \mdo{t \leftarrow \geteff; \; \pure \ (s,t)}} \;\approx\; \mdo{s \leftarrow \geteff; \; \pure \ (s,s)}\\
+\text{(S5)} & \sputeff \ s; \; \bot \;\approx\; \bot
+\end{array}
+$$
+The sets of variables are $\mathbf{1}$ for (S1) and (S3), $S$ for (S2), $S \times S$ for (S4), and $\emptyset$ for (S5).
+\end{example}
+
+(S1) says that the second write overwrites the first; (S2), that reading after a write returns the written state; (S3), that writing the state just read has no effect; (S4), that reading twice returns the same state twice. The instance of (S4) through the identity for $\sigma \ (s,t) = f \ s \ t$ is $\mdo{s \leftarrow \geteff; \; \mdo{t \leftarrow \geteff; \; f \ s \ t}} \approx \mdo{s \leftarrow \geteff; \; f \ s \ s}$. (S5) says that a write followed by divergence cannot be observed.
+
+For trees $x, y \in \itree \ F \ X$, over an effect signature $F$ that contains $\mathit{Prob}$, and for $p \in [0,1]$, we write $x \pl p y$ for $\mdo{b \leftarrow \flipeff \ p; \; \iif \ b \ \tthen \ x \ \eelse \ y}$: the tree $x$ is chosen with probability $p$, and $y$ with probability $1-p$.
+
+\begin{example}[The axioms of Probability]
+\label{ex:prob_axioms}
+The axioms of Probability, over the effect signature $\mathit{Prob}$ of Example~\ref{ex:prob_effect}, are the following, for all $p, r \in [0,1]$:
+$$
+\begin{array}{ll}
+\text{(B1)} & x \pl 1 y \;\approx\; x\\
+\text{(B2)} & x \pl p x \;\approx\; x\\
+\text{(SC)} & x \pl p y \;\approx\; y \pl {1-p} x\\
+\text{(SA)} & (x \pl p y) \pl r z \;\approx\; x \pl {pr} (y \pl q z)\\
+\text{(Cont)} & (x \pl {r'} \bot \;\lesssim\; m)_{r' \in [0,1)} \;\Rightarrow\; x \;\lesssim\; m
+\end{array}
+$$
+In (SA), $p < 1$, $r < 1$ and $q = (r - pr)/(1 - pr)$. In each axiom, the set $V$ of variables is the set of the letters $x$, $y$, $z$, $m$ that occur in it, and a variable $v$ stands for the tree $\pure_V \ v$.
+\end{example}
+
+(B1), (B2), (SC) and (SA) are the axioms of barycentric algebras~\cite[Definition~2.2]{KP17}. (Cont) comes from the definition of Kegelspitzen~\cite[Definition~2.26]{KP17}: it is the case $r = 1$ of the continuity of $r \mapsto x \pl r \bot$. It has infinitely many premises.
+
+\subsection{The Precongruence of an Effect}
+\label{sec:precone}
+
+The instances of the axioms generate a relation on trees, which is closed under rules that are the same for all effects.
+
+\begin{definition}[Precongruence]
+\label{def:prec}
+Let $G$ be an effect signature and $I$ a set of instances of axioms, each over the trees $\itree \ G \ X$ for some set $X$. The \emph{precongruence generated by $I$} is the least family of relations ${\lesssim} \subseteq \itree \ G \ X \times \itree \ G \ X$, for all sets $X$, such that:
+\begin{description}
+\item[(Inst)] for each instance in $I$, with premises $(l_j, r_j)_{j \in J}$ and conclusion $(l, r)$: if $l_j \lesssim r_j$ for all $j \in J$, then $l \lesssim r$;
+\item[(Pre)] $\lesssim$ is reflexive and transitive;
+\item[(Bind)] for all sets $X, Y$, all $m, m' \in \itree \ G \ Y$ and all $f, f' : Y \to \itree \ G \ X$: if $m \lesssim m'$ and $f \ y \lesssim f' \ y$ for all $y \in Y$, then $\mdo{y \leftarrow m; \; f \ y} \lesssim \mdo{y \leftarrow m'; \; f' \ y}$;
+\item[(Lub)] for every directed set $D \subseteq \itree \ G \ X$ and every $m \in \itree \ G \ X$: if $d \lesssim m$ for all $d \in D$, then $\lub \ D \lesssim m$;
+\item[(Bot)] $\bot \lesssim m$ for all $m \in \itree \ G \ X$.
+\end{description}
+We write $m \equiv m'$ when $m \lesssim m'$ and $m' \lesssim m$.
+\end{definition}
+
+The rules (Pre), (Bind), (Lub) and (Bot) are the \emph{congruence rules}; they are not to be confused with axioms. The \emph{precongruence of an effect} with effect signature $F$ and set of axioms $\mathit{Ax}$ is the precongruence generated by the instances of the axioms of $\mathit{Ax}$ through the identity.
+
+The precongruence is inductively defined; this enables proofs by induction on derivations, for example the proof of soundness below. A potential drawback of an inductive relation for interaction trees modeling programs is that each pair of related programs must be derived in \emph{finitely} many steps; this may appear to rule out proofs about non-terminating programs. The pitfall is avoided by (Lub): non-terminating programs are the $\lub$s of their finite approximations, and (Lub) reduces inequations between non-terminating programs to inequations between their finite approximations.
+
+\begin{example}
+\label{ex:s3_instance}
+For every $m \in \itree \ \mathit{State}_S \ X$, $\mdo{s \leftarrow \geteff; \; \sputeff \ s; \; m} \equiv m$ in the precongruence of State. Indeed, by the monad laws, the two sides are the instance of (S3) through the identity for the substitution $\sigma \ \ttt = m$.
+\end{example}
+
+\subsection{The Precongruence of a Combination}
+\label{sec:preccomb}
+
+In a combination, the axioms of each effect are carried to the combined trees by the injections, and further axioms may relate the two effects.
+
+\begin{definition}[Precongruence of a Combination]
+\label{def:preccomb}
+Let $E_1$ and $E_2$ be effects with effect signatures $F_1$ and $F_2$ and sets of axioms $\mathit{Ax}_1$ and $\mathit{Ax}_2$, and let $\mathit{Ax}_{12}$ be a set of axioms over $F_1 + F_2$. The \emph{precongruence of the combination} is the precongruence $\lesssim$ on the trees over $F_1 + F_2$ generated by the instances of the axioms of $\mathit{Ax}_1$ through $\iota_1$, of $\mathit{Ax}_2$ through $\iota_2$, and of $\mathit{Ax}_{12}$ through the identity.
+\end{definition}
+
+For $i \in \{1,2\}$, we write $\lesssim_i$ for the precongruence of $E_i$ alone. For the \emph{sum} of $E_1$ and $E_2$, the set $\mathit{Ax}_{12}$ is empty. For the \emph{tensor} of $E_1$ and $E_2$, the set $\mathit{Ax}_{12}$ consists of the \emph{commuting equations}: for all sets $A$ and $B$ and all operations $o_1 \in F_1 \ A$ and $o_2 \in F_2 \ B$, the equation with $V = A \times B$
+$$
+\begin{array}{l}
+\mdo{a \leftarrow \iota_1 \ o_1; \; \mdo{b \leftarrow \iota_2 \ o_2; \; \pure \ (a, b)}}\\
+\quad\approx\;
+\mdo{b \leftarrow \iota_2 \ o_2; \; \mdo{a \leftarrow \iota_1 \ o_1; \; \pure \ (a, b)}}.
+\end{array}
+$$
+The commuting equations make the operations of $E_1$ and $E_2$ independent of each other.
+
+\begin{example}
+\label{ex:c2}
+In the tensor of State and Probability, the commuting equation for $\sputeff \ s$ and $\flipeff \ p$, instantiated for the substitution $\sigma \ (a, b) = \pure \ b$, gives, by the monad laws, $\sputeff \ s; \; \flipeff \ p \equiv \mdo{b \leftarrow \flipeff \ p; \; \sputeff \ s; \; \pure \ b}$.
+\end{example}
+
+The injections carry the precongruence of each effect to that of the combination.
+
+\begin{lemma}
+\label{lem:inj}
+For all sets $X$ and all $u, u' \in \itree \ F_2 \ X$, if $u \lesssim_2 u'$ then $\iota_2 \ u \lesssim \iota_2 \ u'$. Likewise, for all $u, u' \in \itree \ F_1 \ X$, if $u \lesssim_1 u'$ then $\iota_1 \ u \lesssim \iota_1 \ u'$.
+\end{lemma}
+
+\begin{proof}
+By induction on the derivation of $u \lesssim_2 u'$. The instance of an axiom of $\mathit{Ax}_2$ through the identity for $\sigma$ is mapped by $\iota_2$ to its instance through $\iota_2$ for $\iota_2 \circ \sigma$, because $\iota_2$ preserves $\bind$: $\iota_2 \ (\mdo{v \leftarrow l; \; \sigma \ v}) = \mdo{v \leftarrow \iota_2 \ l; \; \iota_2 \ (\sigma \ v)}$. (Pre) and (Bind) are preserved because $\iota_2$ preserves $\bind$, and (Bot) because $\iota_2$ is strict. (Lub) is preserved because $\iota_2$ is continuous: it maps a directed set to a directed set, and its $\lub$ to the $\lub$ of the image. The case of $\iota_1$ is the same.
+\end{proof}
+
+\subsection{Soundness}
+\label{sec:soundness}
+
+A precongruence is sound for a denotation when related trees have ordered denotations. Soundness follows from the soundness of the axioms, defined next.
+
+\begin{definition}[Sound Axiom, Sound Instance]
+\label{def:sound}
+Let $G$ be an effect signature, $M$ a CPO-valued monad and $\theta : \itree \ G \to M$ a CPO-valued monad morphism. An axiom over $G$, with variables $V$, premises $(l_j, r_j)_{j \in J}$ and conclusion $(l, r)$, is \emph{sound} for $\theta$ when, for every set $Y$ and every function $g : V \to M \ Y$: if $\mdo{v \leftarrow \theta_V \ l_j; \; g \ v} \preceq \mdo{v \leftarrow \theta_V \ r_j; \; g \ v}$ for all $j \in J$, then $\mdo{v \leftarrow \theta_V \ l; \; g \ v} \preceq \mdo{v \leftarrow \theta_V \ r; \; g \ v}$. An instance in $\itree \ G \ X$, with premises $(l_j, r_j)_{j \in J}$ and conclusion $(l, r)$, is \emph{sound} for $\theta$ when $\theta_X \ l_j \preceq \theta_X \ r_j$ for all $j \in J$ implies $\theta_X \ l \preceq \theta_X \ r$.
+\end{definition}
+
+The function $g$ ranges over all functions into $M \ Y$, not only over the denotations of substitutions. This is what keeps the axioms of an effect sound when the effect is combined with another one (Section~\ref{sec:instances}). When $\theta_V \ l = \theta_V \ r$, the two axioms of the equation $l \approx r$ are sound for $\theta$.
+
+\begin{theorem}[Soundness]
+\label{th:soundness}
+Let $G$ be an effect signature, $M$ a CPO-valued monad, $\theta : \itree \ G \to M$ a CPO-valued monad morphism, and $\lesssim$ the precongruence generated by a set $I$ of instances.
+\begin{enumerate}
+\item[(i)] If every instance in $I$ is sound for $\theta$, then, for all sets $X$ and all $m, m' \in \itree \ G \ X$, $m \lesssim m'$ implies $\theta_X \ m \preceq \theta_X \ m'$.
+\item[(ii)] Let $F$ be an effect signature, $\iota : \itree \ F \to \itree \ G$ a family of functions, and $\theta' : \itree \ F \to M$ a CPO-valued monad morphism such that $\theta_Y \ (\iota_Y \ m) = \theta'_Y \ m$ for all sets $Y$ and all $m \in \itree \ F \ Y$. If an axiom over $F$ is sound for $\theta'$, then its instances through $\iota$ are sound for $\theta$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) By induction on the derivation of $m \lesssim m'$. (Inst) is the hypothesis, and (Pre) holds because $\preceq$ is reflexive and transitive. (Bind): $\theta$ preserves $\bind$, and $\bind$ is monotonic in both arguments, since it is continuous in both arguments. (Lub): $\theta_X$ is continuous, so $\theta_X \ (\lub \ D) = \lub \ (\theta_X \ D) \preceq \theta_X \ m$. (Bot): $\theta_X$ is strict.
+(ii) For a substitution $\sigma$ and a pair $(l', r')$ of the axiom, $\theta_X \ (\mdo{v \leftarrow \iota_V \ l'; \; \sigma \ v}) = \mdo{v \leftarrow \theta'_V \ l'; \; \theta_X \ (\sigma \ v)}$, since $\theta$ preserves $\bind$; the same holds for $r'$. The soundness of the axiom for $\theta'$, with $g = \theta_X \circ \sigma$, gives the soundness of the instance.
+\end{proof}
+
+By the theorem, the precongruence of an effect is sound for $\theta$ when its axioms are sound for $\theta$. The precongruence of a combination is sound for a CPO-valued monad morphism $\theta : \itree \ (F_1 + F_2) \to M$ when the axioms of $\mathit{Ax}_1$ are sound for $\theta \circ \iota_1$, those of $\mathit{Ax}_2$ for $\theta \circ \iota_2$, and those of $\mathit{Ax}_{12}$ for $\theta$.
+
+\begin{example}
+\label{ex:state_sound}
+Let $M$ be a CPO-valued monad, and $\sem{-}$ the denotation of the trees over $\mathit{State}_S$ in $\statet_S^M$ (Example~\ref{ex:state_den}), a CPO-valued monad morphism by Lemma~\ref{lem:denmor}. Each axiom of State is an equation whose two sides have the same denotation. For instance, for (S2), $\sem{\sputeff \ s; \; \geteff} = \lambda s' . \; \ret_M \ (s, s) = \sem{\sputeff \ s; \; \pure_S \ s}$, and for (S5), $\sem{\sputeff \ s; \; \bot} = \lambda s' . \; \bot = \sem{\bot}$. Hence, the axioms of State are sound for $\sem{-}$, and so is the precongruence of State: for instance, by Example~\ref{ex:s3_instance}, $\sem{\mdo{s \leftarrow \geteff; \; \sputeff \ s; \; m}} = \sem{m}$ for every tree $m$.
+\end{example}
+
+\section{Completeness for a Combination of Two Effects}
+\label{sec:theorem}
+
+Soundness (Theorem~\ref{th:soundness}) says that related trees have ordered denotations. Completeness is the converse: trees with ordered denotations are related. This section states and proves a completeness theorem for the combination of two effects, under four hypotheses; Section~\ref{sec:instances} shows that they hold for many combinations.
+
+\subsection{Setting}
+\label{sec:setting}
+
+From now on, we fix two effects $E_1$ and $E_2$, with effect signatures $F_1$ and $F_2$ and sets of axioms $\mathit{Ax}_1$ and $\mathit{Ax}_2$, and a set $\mathit{Ax}_{12}$ of axioms over $F_1 + F_2$. As in Section~\ref{sec:preccomb}, $\lesssim$ denotes the precongruence of the combination, $\lesssim_2$ that of $E_2$ alone, and $\equiv$ the equivalence of $\lesssim$.
+
+The two models are given by CPO-valued monad morphisms: $\sem{-}_2 : \itree \ F_2 \to M_2$, the denotation of the trees of $E_2$ in a CPO-valued monad $M_2$, and $\sem{-} : \itree \ (F_1 + F_2) \to M$, the denotation of the combined trees in a CPO-valued monad $M$. The proof only uses $M$ through the hypotheses (S) and (C) below. In Section~\ref{sec:instances}, $M$ is obtained from $M_2$ by one of the CPO-valued monad transformers of Section~\ref{sec:monads}, and $\sem{-}$ interprets the operations of $F_1$ by the primitives of the transformer and those of $F_2$ by the lift of their interpretation in $M_2$.
+
+The main hypothesis is a normal form for the combined trees, in which $E_2$ is sandwiched between two layers of $E_1$.
+
+\begin{definition}[Normal Form]
+\label{def:nf}
+A \emph{normal form} consists of a set $C$, a tree $p \in \itree \ F_1 \ C$, and, for each set $X$, a set $L \ X$ and a function $\ell : L \ X \to \itree \ F_1 \ X$. For a set $X$, each family $u = (u_c)_{c \in C}$ of trees $u_c \in \itree \ F_2 \ (L \ X)$ gives the tree $N(u) \in \itree \ (F_1 + F_2) \ X$ defined by
+$$
+N(u) \;=\; \mdo{c \leftarrow \iota_1 \ p; \; \mdo{a \leftarrow \iota_2 \ u_c; \; \iota_1 \ (\ell \ a)}}.
+$$
+\end{definition}
+
+In $N(u)$, the tree $p$ of $E_1$ is on top, only $E_2$ is in the middle, in the trees $u_c$, and $E_1$ is at the leaves, in the trees $\ell \ a$.
+
+\subsection{Statement}
+\label{sec:statement}
+
+The theorem has the following hypotheses, for a normal form given by $C$, $p$, $L$ and $\ell$:
+\begin{description}
+\item[(S)] the precongruence is sound: for all sets $X$ and all $m, m' \in \itree \ (F_1 + F_2) \ X$, $m \lesssim m'$ implies $\sem{m} \preceq \sem{m'}$;
+\item[(A)] $E_2$ is complete: for all sets $X$ and all $u, u' \in \itree \ F_2 \ X$, $\sem{u}_2 \preceq \sem{u'}_2$ implies $u \lesssim_2 u'$;
+\item[(B)] every tree has a normal form: for every set $X$ and every $m \in \itree \ (F_1 + F_2) \ X$, there is a family $u = (u_c)_{c \in C}$ of trees $u_c \in \itree \ F_2 \ (L \ X)$ such that $m \equiv N(u)$;
+\item[(C)] the denotation compares normal forms through their middles: for every set $X$ and all families $u = (u_c)_{c \in C}$ and $u' = (u'_c)_{c \in C}$ of trees in $\itree \ F_2 \ (L \ X)$, $\sem{N(u)} \preceq \sem{N(u')}$ implies $\sem{u_c}_2 \preceq \sem{u'_c}_2$ for every $c \in C$.
+\end{description}
+
+\begin{theorem}[Completeness]
+\label{th:completeness}
+Under (S), (A), (B) and (C), for every set $X$ and all $m, m' \in \itree \ (F_1 + F_2) \ X$: $m \lesssim m'$ if and only if $\sem{m} \preceq \sem{m'}$.
+\end{theorem}
+
+No hypothesis asks the axioms of $\mathit{Ax}_1$ to be complete for $E_1$ alone: (B) and (C) take the place of such a hypothesis. In particular, the theorem gives completeness for one effect. Let $E_2$ have the effect signature $\mathit{Empty}$ of Example~\ref{ex:other_effects}, no axioms, $M_2 = \itree \ \mathit{Empty}$ and the identity as $\sem{-}_2$, and let $\mathit{Ax}_{12}$ be empty. The trees of $E_2$ are $\bot$ and $\pure_X \ x$, for $x \in X$; hence, (A) holds by (Bot) and (Pre). If (S), (B) and (C) also hold, the theorem applies. Here $\iota_1$ is a bijection between the trees over $F_1$ and those over $F_1 + \mathit{Empty}$, and its inverse maps the derivations of $\lesssim$ to derivations of $\lesssim_1$. Hence, for all sets $X$ and all $u, u' \in \itree \ F_1 \ X$, $\sem{\iota_1 \ u} \preceq \sem{\iota_1 \ u'}$ implies $u \lesssim_1 u'$: the axioms of $E_1$ are complete for $E_1$ alone.
+
+\subsection{Proof}
+\label{sec:proof}
+
+($\Rightarrow$) is (S). ($\Leftarrow$): assume $\sem{m} \preceq \sem{m'}$. By (B), $m \equiv N(u)$ and $m' \equiv N(u')$ for some families $u$ and $u'$. By (S), $\sem{N(u)} = \sem{m} \preceq \sem{m'} = \sem{N(u')}$. By (C), $\sem{u_c}_2 \preceq \sem{u'_c}_2$ for every $c \in C$. By (A), $u_c \lesssim_2 u'_c$, and by Lemma~\ref{lem:inj}, $\iota_2 \ u_c \lesssim \iota_2 \ u'_c$, for every $c \in C$. By (Bind) twice, with (Pre) for $\iota_1 \ p$ and for the trees $\iota_1 \ (\ell \ a)$, $N(u) \lesssim N(u')$. Hence, $m \equiv N(u) \lesssim N(u') \equiv m'$, and $m \lesssim m'$ by (Pre).
+
+\section{Instances}
+\label{sec:instances}
+
+This section shows that the hypotheses of Theorem~\ref{th:completeness} hold for many combinations of effects. We first give two tools used in the proofs, then the effects that may play the role of $E_2$, then those that may play the role of $E_1$. Every pair of such effects gives a complete combination, and a complete combination may itself play the role of $E_2$. Table~\ref{tab:instances} summarizes the results.
+
+\subsection{Truncations}
+\label{sec:trunc}
+
+Several proofs reduce a tree to its finite approximations, defined as follows.
+
+\begin{definition}[Depth, Truncation]
+\label{def:trunc}
+A tree has \emph{depth at most $n \in \N$} when every path from its root crosses at most $n$ nodes $\impure_Y \ \fy \ k$. The \emph{truncation} $m_n$ of a tree $m$ at depth $n$ is the tree obtained from $m$ by replacing by $\bot$ the subtrees whose root is reached after crossing $n$ such nodes.
+\end{definition}
+
+For all trees $m$ and all $n \in \N$, $m_n$ has depth at most $n$, $m_n \preceq m_{n+1}$, and $m = \lub_n \ m_n$.
+
+\begin{lemma}
+\label{lem:order}
+Let $\lesssim$ be a precongruence on the trees over an effect signature $G$ (Definition~\ref{def:prec}). For all sets $X$ and all $m, m' \in \itree \ G \ X$, if $m \preceq m'$ then $m \lesssim m'$.
+\end{lemma}
+
+\begin{proof}
+For $m$ of depth at most $n$, by induction on $n$. By Lemma~\ref{lem:coindord}, either $m = \bot$, and (Bot) applies; or $m = m'$, and (Pre) applies; or $m = \impure_Y \ \fy \ k$ and $m' = \impure_Y \ \fy \ k'$ with $k \ y \preceq k' \ y$ for all $y \in Y$. In the last case, each $k \ y$ has depth at most $n - 1$, and $k \ y \lesssim k' \ y$ by induction; then (Bind), with (Pre) for $\trigger \ \fy$, gives $m \lesssim m'$. For all $m$: each truncation $m_n \preceq m \preceq m'$ has depth at most $n$, so $m_n \lesssim m'$, and (Lub) gives $m \lesssim m'$.
+\end{proof}
+
+\subsection{Second Effects}
+\label{sec:second}
+
+An effect $E_2$ can play its role in Theorem~\ref{th:completeness} when it satisfies (A), and when its axioms are sound for $\sem{-}_2$ (Definition~\ref{def:sound}); the latter condition is used for (S) in Section~\ref{sec:first}.
+
+\paragraph{Probability}
+The axioms of Probability are those of Example~\ref{ex:prob_axioms}, and $\lesssim_P$ denotes its precongruence. Its model is the probability monad of Example~\ref{ex:prob}: a computation in $M_P \ X$ is a continuous function from $X \to [0,1]$ to $[0,1]$, and computations are ordered pointwise. The denotation $\sem{-}$ is that of Example~\ref{ex:prob_den}: $\sem{\bot} \ k = 0$, $\sem{\pure_X \ x} \ k = k \ x$ and $\sem{x \pl p y} \ k = p \; \sem{x} \ k + (1-p) \; \sem{y} \ k$. For $a \in X$, let $1_a : X \to [0,1]$ be the function with value $1$ at $a$ and $0$ elsewhere, and let $P_u(a) = \sem{u} \ 1_a$: the probability that $u$ terminates with value $a$.
+
+A tree of finite depth over $\mathit{Prob}$ is a finite tree built from the leaves $\bot$ and $\pure_X \ x$, for $x \in X$, by the operations $\pl p$; we call it a \emph{simple tree}. For a simple tree $v$, counting $\bot$ as a leaf, the \emph{weight} of a leaf in $v$ is the sum, over its occurrences in $v$, of the products of the probabilities on the path from the root to the occurrence: $p$ to the left of $\pl p$, and $1-p$ to the right. The weight of the leaf $\pure_X \ a$ is $P_v(a)$.
+
+\begin{lemma}
+\label{lem:prob_eq}
+For all simple trees $v, v' \in \itree \ \mathit{Prob} \ X$, if $P_v = P_{v'}$ then $v \equiv v'$.
+\end{lemma}
+
+\begin{proof}
+First, by induction on $v$, with (B1), (B2), (SC) and (SA): if a leaf $c$ has weight $w$ in $v$ and $0 < w < 1$, then $v \equiv c \pl w v_1$ for a simple tree $v_1$ in which $c$ has weight $0$, and in which every other leaf has its weight in $v$ divided by $1 - w$; if $w = 1$, then $v \equiv c$. For $v = v_l \pl p v_r$ with $0 < p < 1$, the inductive step uses two identities, derived from (B1), (B2), (SC) and (SA):
+$$
+\begin{array}{l}
+c \pl a (c \pl b R) \;\equiv\; c \pl {a + (1-a) b} R,\\[2pt]
+(c \pl {w_1} r_1) \pl p (c \pl {w_2} r_2) \;\equiv\; c \pl w (r_1 \pl {p'} r_2),
+\end{array}
+$$
+where $a < 1$ in the first identity, and $w = p w_1 + (1-p) w_2 < 1$ and $p' = p (1 - w_1)/(1 - w)$ in the second. The first identity is (SA) from right to left followed by (B2), and (B1) and (SC) when $b \in \{0, 1\}$; the second is (SA), (SC), (SA), the first identity, and (SC).
+Then, by induction on the number of leaves $\pure_X \ x$ of positive weight. If there is none, then $v \equiv \bot \equiv v'$, by induction on $v$ and on $v'$, with (B1), (B2) and (SC). Otherwise, let $c$ be such a leaf, with weight $w > 0$ in $v$, hence in $v'$. If $w = 1$, then $v \equiv c \equiv v'$. Otherwise $v \equiv c \pl w v_1$ and $v' \equiv c \pl w v'_1$, where $v_1$ and $v'_1$ give equal weights to all leaves and have fewer leaves $\pure_X \ x$ of positive weight; the induction hypothesis and (Bind) conclude.
+\end{proof}
+
+\begin{lemma}
+\label{lem:prob_le}
+For all simple trees $v, v' \in \itree \ \mathit{Prob} \ X$, if $P_v(a) \le P_{v'}(a)$ for all $a \in X$, then $v \lesssim_P v'$.
+\end{lemma}
+
+\begin{proof}
+Let $v''$ be $v'$ with each leaf $c = \pure_X \ a$ replaced by $c \pl q \bot$, where $q = P_v(a) / P_{v'}(a)$ if $P_{v'}(a) > 0$, and $q = 0$ otherwise. Then $P_{v''} = P_v$, so $v \equiv v''$ by Lemma~\ref{lem:prob_eq}. Moreover, $v'' \lesssim_P v'$, because $c \pl q \bot \lesssim_P c \pl q c \equiv c$ by (Bot), (Bind) and (B2).
+\end{proof}
+
+\begin{theorem}[Probability]
+\label{th:prob}
+The axioms of Probability are sound for $\sem{-}$, and for all sets $X$ and all $u, u' \in \itree \ \mathit{Prob} \ X$, $\sem{u} \preceq \sem{u'}$ implies $u \lesssim_P u'$.
+\end{theorem}
+
+\begin{proof}
+Soundness. For (B1), (B2), (SC) and (SA), the two sides have the same denotation, by the algebra of real numbers. For (Cont), let $g : V \to M_P \ Y$; the premises say that $r \; g \ x \ k \le g \ m \ k$ for all $r < 1$ and all $k$, which implies $g \ x \ k \le g \ m \ k$.
+
+Completeness. Assume $\sem{u} \preceq \sem{u'}$. By (Lub), it suffices that $u_n \lesssim_P u'$ for every $n$; by (Cont), that $u_n \pl r \bot \lesssim_P u'$ for every $r < 1$. The truncation $u_n$ is a simple tree, so only finitely many $a \in X$ have $P_{u_n}(a) > 0$. For each of them, $r \, P_{u_n}(a) < P_{u_n}(a) \le P_u(a) \le P_{u'}(a) = \sup_j P_{u'_j}(a)$, by monotonicity of $\sem{-}$, the assumption, and continuity of $\sem{-}$; moreover, $P_{u'_j}(a)$ increases with $j$. Hence, there is $j$ such that $r \, P_{u_n}(a) \le P_{u'_j}(a)$ for all $a \in X$. Since $P_{u_n \pl r \bot} = r \, P_{u_n}$, Lemma~\ref{lem:prob_le} gives $u_n \pl r \bot \lesssim_P u'_j$, and Lemma~\ref{lem:order} gives $u'_j \lesssim_P u'$.
+\end{proof}
+
+\paragraph{Nondeterminism}
+For all trees $x$ and $y$ over an effect signature that contains $\mathit{Nondet}$, we write $x \oplus y$ for $\mdo{b \leftarrow \mathbf{choice}; \; \iif \ b \ \tthen \ x \ \eelse \ y}$. The axioms of Nondeterminism are the following, where, as in Example~\ref{ex:prob_axioms}, a variable $v$ stands for the tree $\pure_V \ v$:
+$$
+\begin{array}{llll}
+\text{(N1)} & x \oplus x \;\approx\; x &
+\text{(N2)} & x \oplus y \;\approx\; y \oplus x\\
+\text{(N3)} & (x \oplus y) \oplus z \;\approx\; x \oplus (y \oplus z) &
+\text{(N4)} & x \;\lesssim\; x \oplus y
+\end{array}
+$$
+The model is the powerset monad $\mathcal{P}$ of Example~\ref{ex:pset}, and the denotation is that of Example~\ref{ex:den_other}: $\sem{x \oplus y} = \sem{x} \cup \sem{y}$. The set $\sem{u}$ is the set of the results of $u$, i.e., of the values $x$ of its leaves $\pure_X \ x$. The subsets of $X$, ordered by inclusion, form the Hoare powerdomain of the flat domain on $X$.
+
+\begin{theorem}[Nondeterminism]
+\label{th:nondet}
+The axioms of Nondeterminism are sound for $\sem{-}$, and for all sets $X$ and all trees $u, u'$ over $\mathit{Nondet}$ with values in $X$, $\sem{u} \subseteq \sem{u'}$ implies $u \lesssim u'$, for the precongruence of Nondeterminism.
+\end{theorem}
+
+\begin{proof}
+Soundness holds because union is idempotent, commutative and associative, and $\sem{x} \subseteq \sem{x} \cup \sem{y}$. For completeness, a tree of finite depth is equivalent, by (N1)--(N4), (Bot) and (Bind), to the choice $\pure_X \ x_1 \oplus (\cdots \oplus \pure_X \ x_k)$ among the list of its results, and to $\bot$ if it has none. Assume $\sem{u} \subseteq \sem{u'}$, and let $n \in \N$. The finitely many results of $u_n$ are results of $u'$, hence of one truncation $u'_j$ of $u'$, because $\sem{u'} = \bigcup_j \sem{u'_j}$ by continuity. By (N1)--(N4) and (Bot), the choice among the results of $u_n$ is below the choice among those of $u'_j$, so $u_n \lesssim u'_j$; moreover, $u'_j \lesssim u'$ by Lemma~\ref{lem:order}. By (Lub), $u \lesssim u'$.
+\end{proof}
+
+Finiteness of the results of a truncation takes the place of (Cont) in the proof of Theorem~\ref{th:prob}.
+
+\begin{example}
+\label{ex:nondet}
+Let $x \in X$, and let $\ell$ be the least tree such that $\ell = \pure_X \ x \oplus \ell$; it exists by Kleene's fixpoint theorem. It chooses between returning $x$ and starting again. Its denotation is $\{x\} = \sem{\pure_X \ x}$, so $\ell \equiv \pure_X \ x$ by Theorem~\ref{th:nondet}.
+\end{example}
+
+\paragraph{Free effects and the effect without operations}
+A \emph{free} effect has an arbitrary effect signature $F_2$ and no axioms; interactive input and output are examples. Its model is $M_2 = \itree \ F_2$, with the identity as $\sem{-}_2$. Then (A) is Lemma~\ref{lem:order}, and soundness holds trivially. The effect without operations, with effect signature $\mathit{Empty}$, is a particular case; it gives the completeness of one effect alone (Section~\ref{sec:statement}).
+
+\subsection{First Effects}
+\label{sec:first}
+
+Each of the effects State, Exceptions, Reader and Writer can play the role of $E_1$ over every effect $E_2$ of Section~\ref{sec:second}. The model of the combination is obtained from the model $M_2$ of $E_2$ by the corresponding CPO-valued monad transformer $T$ of Section~\ref{sec:monads}. The denotation $\sem{-}_1$ of the trees of $E_1$ in $T \ M_2$ is that of Example~\ref{ex:prob_den}, and the denotation of the combined trees is the CPO-valued monad morphism of Section~\ref{sec:coprod}
+$$
+\sem{-} \;=\; [\sem{-}_1, \; \lift \circ \sem{-}_2] \;:\; \itree \ (F_1 + F_2) \to T \ M_2.
+$$
+In particular, $\sem{\iota_1 \ m} = \sem{m}_1$ and $\sem{\iota_2 \ m} = \lift \ \sem{m}_2$.
+
+The axioms of Reader and Writer are the following equations, for all $w, w' \in W$, in the notation of Example~\ref{ex:state_axioms}:
+$$
+\begin{array}{ll}
+\text{(R1)} & \mdo{r \leftarrow \mathbf{ask}; \; \mdo{r' \leftarrow \mathbf{ask}; \; \pure \ (r, r')}} \;\approx\; \mdo{r \leftarrow \mathbf{ask}; \; \pure \ (r, r)}\\
+\text{(R2)} & \mathbf{ask}; \; \pure_{\mathbf{1}} \ \ttt \;\approx\; \pure_{\mathbf{1}} \ \ttt\\
+\text{(W1)} & \mathbf{tell} \ w; \; \mathbf{tell} \ w' \;\approx\; \mathbf{tell} \ (w \cdot w')\\
+\text{(W2)} & \mathbf{tell} \ 1 \;\approx\; \pure_{\mathbf{1}} \ \ttt\\
+\text{(W3)} & \mathbf{tell} \ w; \; \bot \;\approx\; \bot
+\end{array}
+$$
+The sets of variables are $\mathit{Env} \times \mathit{Env}$ for (R1), $\mathbf{1}$ for (R2), (W1) and (W2), and $\emptyset$ for (W3). Exceptions have no axioms.
+
+\begin{theorem}[First Effects]
+\label{th:first}
+Let $E_2$ be an effect that satisfies (A) and whose axioms are sound for $\sem{-}_2$. Then the precongruence of each of the following combinations is complete for $\sem{-}$, i.e., $m \lesssim m'$ if and only if $\sem{m} \preceq \sem{m'}$:
+\begin{enumerate}
+\item[(i)] the tensor of State and $E_2$, in $\statet_S^{M_2}$;
+\item[(ii)] the sum of Exceptions and $E_2$, in $\mathit{ExcT}_{\mathit{Exc}}^{M_2}$;
+\item[(iii)] the tensor of Reader and $E_2$, in $\mathit{ReaderT}_{\mathit{Env}}^{M_2}$;
+\item[(iv)] the tensor of Writer and $E_2$, in $\mathit{WriterT}_{W}^{M_2}$, for every monoid $(W, \cdot, 1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We check the hypotheses of Theorem~\ref{th:completeness}; (A) is assumed.
+
+(S). By Theorem~\ref{th:soundness}, it suffices that the axioms of $E_1$ are sound for $\sem{-}_1$, the commuting equations for $\sem{-}$, and the axioms of $E_2$ for $\lift \circ \sem{-}_2$. For the first two, the two sides of each equation have the same denotation, by the monad laws of $M_2$; for (S5) and (W3), also because $\sem{-}$ and the $\bind$ of $M_2$ are strict. For the axioms of $E_2$: for each transformer, a $\bind$ after a lifted computation is a $\bind$ of $M_2$, namely $\mdo{v \leftarrow \lift \ c; \; g \ v} = \lambda s . \; \mdo{v \leftarrow c; \; g \ v \ s}$ for State, $\lambda r . \; \mdo{v \leftarrow c; \; g \ v \ r}$ for Reader, and $\mdo{v \leftarrow c; \; g \ v}$ for Exceptions and Writer, by the monad laws and, for Writer, $1 \cdot w = w$. Since the computations of $\statet_S^{M_2}$ and $\mathit{ReaderT}_{\mathit{Env}}^{M_2}$ are ordered pointwise, the soundness of an axiom for $\sem{-}_2$, for every function $g$, gives its soundness for $\lift \circ \sem{-}_2$.
+
+(B) and (C), for each effect:
+\begin{enumerate}
+\item[(i)] State. $C = S$, $p = \geteff$, $L \ X = X \times S$ and $\ell \ (x, t) = (\sputeff \ t; \; \pure_X \ x)$. For $s \in S$, the tree $\mathit{run}_s \ m \in \itree \ F_2 \ (X \times S)$ runs $m$ from the state $s$: it answers each $\geteff$ with the current state, updates the current state at each $\sputeff$, keeps the operations of $F_2$, and has the leaf $\pure \ (x, t)$ where $m$ has a leaf $\pure_X \ x$ reached in the state $t$. It is defined as a $\fold$, hence continuous in $m$. (B) holds with $u_s = \mathit{run}_s \ m$. First, $m \equiv \mdo{s \leftarrow \geteff; \; \sputeff \ s; \; m}$, by the instance of (S3) through $\iota_1$, as in Example~\ref{ex:s3_instance}. Second, $\sputeff \ s; \; m \equiv \mdo{a \leftarrow \iota_2 \ (\mathit{run}_s \ m); \; \ell \ a}$; for $m$ of finite depth, this holds by induction on the depth, according to the root of $m$: $\bot$, by (S5); $\pure_X \ x$, by definition; $\geteff$, by (S2); $\sputeff \ t$, by (S1); an operation $o_2$ of $F_2$, with continuation $k$, by the commuting equation of $\sputeff \ s$ and $o_2$, (Bind) and the monad laws, which give $\sputeff \ s; \; \mdo{b \leftarrow o_2; \; k \ b} \equiv \mdo{b \leftarrow o_2; \; \sputeff \ s; \; k \ b}$. For all $m$, both sides are continuous in $m$, and (Lub) and Lemma~\ref{lem:order} give each inequation from those for the truncations of $m$. Only the commuting equations of $\sputeff \ s$ are used. (C): $\sem{N(u)} \ s = \mdo{(x, t) \leftarrow \sem{u_s}_2; \; \ret_{M_2} \ (x, t)} = \sem{u_s}_2$, and the computations of $\statet_S^{M_2}$ are ordered pointwise.
+\item[(ii)] Exceptions. $C = \mathbf{1}$, $p = \pure_{\mathbf{1}} \ \ttt$, $L \ X = X + \mathit{Exc}$, $\ell \ (\inl \ x) = \pure_X \ x$ and $\ell \ (\inr \ e) = \mathbf{raise} \ e$. Let $u_\ttt$ be $m$ with each node $\mathbf{raise} \ e$ replaced by $\pure \ (\inr \ e)$ and each leaf $\pure_X \ x$ by $\pure \ (\inl \ x)$; then $N(u) = m$, which gives (B) by (Pre). (C): $\sem{N(u)} = \mdo{a \leftarrow \sem{u_\ttt}_2; \; \ret_{M_2} \ a} = \sem{u_\ttt}_2$. The combination must be the sum: the tensor would add, for every operation $o_2$ of $F_2$, the equation $o_2; \; \mathbf{raise} \ e \approx \mathbf{raise} \ e$, which is not sound when $E_2$ has a state and $o_2$ is, for example, $\sputeff \ s$.
+\item[(iii)] Reader. $C = \mathit{Env}$, $p = \mathbf{ask}$, $L \ X = X$ and $\ell \ x = \pure_X \ x$. Let $u_r$ be $m$ with each $\mathbf{ask}$ answered by $r$. For $m$ of finite depth, by induction on the depth, every $\mathbf{ask}$ of $m$ is moved to the top by the commuting equations, using (R2) in the branches without $\mathbf{ask}$, and merged with the top $\mathbf{ask}$ by (R1); this gives $m \equiv N(u)$. For all $m$, continuity, (Lub) and Lemma~\ref{lem:order} conclude as for State. (C): $\sem{N(u)} \ r = \sem{u_r}_2$, and the computations of $\mathit{ReaderT}_{\mathit{Env}}^{M_2}$ are ordered pointwise.
+\item[(iv)] Writer. $C = \mathbf{1}$, $p = \pure_{\mathbf{1}} \ \ttt$, $L \ X = X \times W$ and $\ell \ (x, w) = (\mathbf{tell} \ w; \; \pure_X \ x)$. Let $u_\ttt$ be $m$ with each $\mathbf{tell}$ removed and each leaf $\pure_X \ x$ replaced by $\pure \ (x, w)$, where $w$ is the product of the outputs on the path to the leaf. For $m$ of finite depth, by induction on the depth, every $\mathbf{tell}$ is moved to the leaves by the commuting equations and merged by (W1), with (W2) at the top and (W3) at the leaves $\bot$; this gives $m \equiv N(u)$. For all $m$, continuity, (Lub) and Lemma~\ref{lem:order} conclude. (C): $\sem{N(u)} = \mdo{(x, w) \leftarrow \sem{u_\ttt}_2; \; \ret_{M_2} \ (x, w)} = \sem{u_\ttt}_2$.
+\end{enumerate}
+\end{proof}
+
+\begin{example}
+\label{ex:reader}
+In Reader alone, with $\mathit{Env} = \bool$, let
+$$
+\begin{array}{rcl}
+m & = & \mdo{r \leftarrow \mathbf{ask}; \; \iif \ r \ \tthen}\\
+  &   & \quad (\mdo{r' \leftarrow \mathbf{ask}; \; \iif \ r' \ \tthen \ \pure \ 1 \ \eelse \ \pure \ 2})\\
+  &   & \eelse \ \pure \ 3,\\
+m' & = & \mdo{r \leftarrow \mathbf{ask}; \; \iif \ r \ \tthen \ \pure \ 1 \ \eelse \ \pure \ 3}.
+\end{array}
+$$
+For every environment $r$, the denotations of $m$ and $m'$ at $r$ are equal, so $m \equiv m'$ by Theorem~\ref{th:first}, with the effect without operations as $E_2$ (Section~\ref{sec:statement}): the second $\mathbf{ask}$ of $m$ returns the environment read by the first.
+\end{example}
+
+\begin{example}
+\label{ex:writer}
+In Writer alone, with the monoid $(\N, +, 0)$, let $\ell$ be the least tree such that $\ell = (\mathbf{tell} \ 1; \; \ell)$. It outputs $1$ forever and never terminates. Each of its truncations has denotation $\bot$, so $\sem{\ell} = \bot = \sem{\bot}$, and $\ell \equiv \bot$ by Theorem~\ref{th:first}, with the effect without operations as $E_2$.
+\end{example}
+
+Writer covers outputs and cost counters, for instance with the monoid $(\N, +, 0)$. Global state is covered for every set $S$ of states, including the functions from infinitely many locations to values.
+
+\subsection{Combinations}
+\label{sec:combinations}
+
+By Theorems~\ref{th:prob}, \ref{th:nondet} and~\ref{th:first}, and by the free effects, every first effect of Section~\ref{sec:first} combined with every second effect of Section~\ref{sec:second} gives a complete combination. With the effect without operations, Theorem~\ref{th:first} gives the completeness of State, Exceptions, Reader and Writer alone (Section~\ref{sec:statement}).
+
+A complete combination can in turn play the role of $E_2$. It is one effect, with effect signature $F_1 + F_2$ and the following axioms: those of $\mathit{Ax}_1$ carried by $\iota_1$ (with $\iota_1 \ l$ and $\iota_1 \ r$ in place of $l$ and $r$ in each pair $(l, r)$), those of $\mathit{Ax}_2$ carried by $\iota_2$, and those of $\mathit{Ax}_{12}$. Their instances through the identity are the instances of Definition~\ref{def:preccomb}; hence, the precongruence of this effect is $\lesssim$, and (A) for this effect is Theorem~\ref{th:completeness}. Its axioms are sound for $\sem{-}$, in the sense of Definition~\ref{def:sound}, when those of $\mathit{Ax}_1$ are sound for $\sem{\iota_1 \ -}$, those of $\mathit{Ax}_2$ for $\sem{\iota_2 \ -}$, and those of $\mathit{Ax}_{12}$ for $\sem{-}$. This holds for State $+$ Probability and for Exceptions $+$ Probability, which gives, for instance, the completeness of Exceptions over State $+$ Probability and of State over Exceptions $+$ Probability (Section~\ref{sec:examples}).
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llll}
+\hline
+Effect & Role & Model & With $E_2$\\
+\hline
+State & first & $\statet_S^{M_2}$ & tensor\\
+Exceptions & first & $\mathit{ExcT}_{\mathit{Exc}}^{M_2}$ & sum\\
+Reader & first & $\mathit{ReaderT}_{\mathit{Env}}^{M_2}$ & tensor\\
+Writer & first & $\mathit{WriterT}_{W}^{M_2}$ & tensor\\
+\hline
+No operations & second & $\itree \ \mathit{Empty}$ & \\
+Free effects & second & $\itree \ F_2$ & \\
+Probability & second & $M_P$ & \\
+Nondeterminism & second & $\mathcal{P}$ & \\
+State $+$ Probability & second & $\statet_S^{M_P}$ & \\
+Exceptions $+$ Probability & second & $\mathit{ExcT}_{\mathit{Exc}}^{M_P}$ & \\
+\hline
+\end{tabular}
+\caption{\label{tab:instances} The effects covered by Theorem~\ref{th:completeness}: each first effect combined with each second effect gives a complete combination.}
+\end{table}
+
+\subsection{Limits}
+\label{sec:limits}
+
+Some combinations are outside the scope of Theorem~\ref{th:completeness}. For Probability and Nondeterminism, we know of no CPO-valued monad transformer of one effect over the other; the mixed powerdomains of Keimel and Plotkin~\cite{KP17} combine them with an axiom by which probabilistic choice distributes over nondeterministic choice, beyond the commuting equations. State with infinitely many locations, each with its own lookup and update operations, is not covered either: reading the whole state would take infinitely many operations, whereas the normal form of State reads it with one $\geteff$.
+
+\section{Consequences of Completeness}
+\label{sec:consequences}
+
+Completeness has consequences that do not depend on the effects: the standard model is the most discriminating model of the axioms, soundness and completeness carry over along morphisms that reflect the order, and combining two effects is conservative. This section states them for a precongruence generated by instances, and applies them to the combinations of Section~\ref{sec:instances}.
+
+In this section, $G$ is an effect signature, $I$ a set of instances of axioms over the trees over $G$, and $\lesssim$ the precongruence generated by $I$ (Definition~\ref{def:prec}).
+
+\begin{definition}[Sound, Complete, Reflecting the Order]
+\label{def:complete}
+Let $M$ be a CPO-valued monad and $\theta : \itree \ G \to M$ a CPO-valued monad morphism. Then $\lesssim$ is \emph{sound} for $\theta$ when, for all sets $X$ and all $m, m' \in \itree \ G \ X$, $m \lesssim m'$ implies $\theta_X \ m \preceq \theta_X \ m'$; it is \emph{complete} for $\theta$ when $\theta_X \ m \preceq \theta_X \ m'$ implies $m \lesssim m'$. A CPO-valued monad morphism $\varphi : M \to M'$ \emph{reflects the order} when, for all sets $X$ and all $a, b \in M \ X$, $\varphi_X \ a \preceq \varphi_X \ b$ implies $a \preceq b$.
+\end{definition}
+
+CPO-valued monad morphisms from interaction trees are determined by their values on the triggers.
+
+\begin{lemma}
+\label{lem:unique}
+Let $M$ be a CPO-valued monad, and $\theta, \theta' : \itree \ G \to M$ two CPO-valued monad morphisms such that $\theta_Y \ (\trigger \ \fy) = \theta'_Y \ (\trigger \ \fy)$ for every set $Y$ and every $\fy \in G \ Y$. Then $\theta_X \ m = \theta'_X \ m$ for all sets $X$ and all $m \in \itree \ G \ X$.
+\end{lemma}
+
+\begin{proof}
+$\theta$ and $\theta'$ agree on $\bot$ and on each $\pure_X \ x$, because both are strict and preserve $\ret$. By induction on $n$, they agree on the trees of depth at most $n$: a tree $\impure_Y \ \fy \ k$ is $\mdo{y \leftarrow \trigger \ \fy; \; k \ y}$, and both preserve $\bind$. Every tree is the $\lub$ of its truncations (Definition~\ref{def:trunc}), so $\theta$ and $\theta'$ agree on all trees, by continuity.
+\end{proof}
+
+\begin{theorem}[Consequences of Completeness]
+\label{th:consequences}
+Let $M$ and $M_0$ be CPO-valued monads, and $\theta : \itree \ G \to M$ and $\delta : \itree \ G \to M_0$ CPO-valued monad morphisms.
+\begin{enumerate}
+\item[(i)] If $\lesssim$ is complete for $\delta$ and the instances in $I$ are sound for $\theta$, then, for all sets $X$ and all $m, m' \in \itree \ G \ X$, $\delta_X \ m \preceq \delta_X \ m'$ implies $\theta_X \ m \preceq \theta_X \ m'$.
+\item[(ii)] Let $\varphi : M \to M'$ be a CPO-valued monad morphism that reflects the order. If the instances in $I$ are sound for $\theta$, they are sound for $\varphi \circ \theta$; if $\lesssim$ is complete for $\theta$, it is complete for $\varphi \circ \theta$.
+\item[(iii)] In the setting of Section~\ref{sec:setting}, assume (S), and let $i \in \{1,2\}$. If $\lesssim_i$ is complete for $\sem{\iota_i \ -}$, then, for all sets $X$ and all $u, u' \in \itree \ F_i \ X$, $\iota_i \ u \lesssim \iota_i \ u'$ if and only if $u \lesssim_i u'$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) By completeness for $\delta$, $m \lesssim m'$; by Theorem~\ref{th:soundness}, $\theta_X \ m \preceq \theta_X \ m'$.
+(ii) $\varphi$ is monotonic, since it is continuous, and it reflects the order. Hence, an instance whose premises hold for $\varphi \circ \theta$ has premises that hold for $\theta$, so its conclusion holds for $\theta$, hence for $\varphi \circ \theta$. And $\varphi_X \ (\theta_X \ m) \preceq \varphi_X \ (\theta_X \ m')$ implies $\theta_X \ m \preceq \theta_X \ m'$, hence $m \lesssim m'$.
+(iii) If $\iota_i \ u \lesssim \iota_i \ u'$, then $\sem{\iota_i \ u} \preceq \sem{\iota_i \ u'}$ by (S), and $u \lesssim_i u'$ by completeness. The converse is Lemma~\ref{lem:inj}.
+\end{proof}
+
+By (i), the axioms lose nothing: no model in which their instances are sound distinguishes two trees that a model for which $\lesssim$ is complete identifies, or orders them differently. By (iii), combining two effects is \emph{conservative}: the combination adds no inequation between trees of one effect.
+
+\begin{example}
+\label{ex:state_discr}
+Let $M$ be a CPO-valued monad. The instances of the axioms of State are sound for the denotation of the trees over $\mathit{State}_S$ in $\statet_S^M$ (Example~\ref{ex:state_sound}), and the precongruence of State is complete for their denotation in $\statet_S^{\itree \ \mathit{Empty}}$ (Section~\ref{sec:combinations}). By (i), two trees of State whose denotations are ordered in $\statet_S^{\itree \ \mathit{Empty}}$ have ordered denotations in $\statet_S^M$, for every CPO-valued monad $M$.
+\end{example}
+
+\paragraph{Conservativity}
+Let $E_1$ be State, Exceptions, Reader or Writer, with its CPO-valued monad transformer $T$, let the axioms of $E_2$ be sound for $\sem{-}_2$, and let $\sem{-} = [\sem{-}_1, \; \lift \circ \sem{-}_2]$ as in Section~\ref{sec:first}; then (S) holds by the proof of Theorem~\ref{th:first}. Each transformer maps a CPO-valued monad morphism $\varphi : M \to M'$ to a CPO-valued monad morphism $T \varphi : T \ M \to T \ M'$, which applies $\varphi$ to the computations of $M$: $(T \varphi) \ c = \lambda s . \; \varphi \ (c \ s)$ for State, $(T \varphi) \ c = \lambda r . \; \varphi \ (c \ r)$ for Reader, and $(T \varphi) \ c = \varphi \ c$ for Exceptions and Writer.
+\begin{itemize}
+\item \emph{Conservativity over $E_2$.} By the definition of $\sem{-}$, $\sem{\iota_2 \ u} = \lift \ \sem{u}_2$. Each $\lift$ reflects the order, because it has a monotonic left inverse; for State and Reader, this needs at least one state, resp.\ one environment. If $E_2$ satisfies (A), then (ii) and (iii) give, for all trees $u$ and $u'$ over $F_2$: $\iota_2 \ u \lesssim \iota_2 \ u'$ if and only if $u \lesssim_2 u'$.
+\item \emph{Conservativity over $E_1$.} By Section~\ref{sec:combinations}, $\lesssim_1$ is complete for the denotation $\sem{-}_0$ of the trees of $E_1$ in $T \ (\itree \ \mathit{Empty})$. Assume that $M_2$ \emph{separates its returns}: for all sets $X$ and all $x, y \in X$, $\ret \ x \not\preceq \bot$, and $\ret \ x \preceq \ret \ y$ implies $x = y$. Let $\varphi : \itree \ \mathit{Empty} \to M_2$ be the denotation for which $g$ is the empty function (Lemma~\ref{lem:denmor}); by Lemma~\ref{lem:unique}, it is the only CPO-valued monad morphism from $\itree \ \mathit{Empty}$ to $M_2$. It reflects the order, and so does $T \varphi$. By Lemma~\ref{lem:unique}, $\sem{\iota_1 \ u} = (T \varphi) \ \sem{u}_0$, since $u \mapsto \sem{\iota_1 \ u}$ and $u \mapsto (T \varphi) \ \sem{u}_0$ are CPO-valued monad morphisms from $\itree \ F_1$ to $T \ M_2$ that agree on the triggers. Then (ii) and (iii) give, for all trees $u$ and $u'$ over $F_1$: $\iota_1 \ u \lesssim \iota_1 \ u'$ if and only if $u \lesssim_1 u'$. Here, $E_2$ need not satisfy (A).
+\end{itemize}
+Probability and Nondeterminism separate their returns, and the four transformers preserve this property; for State and Reader, this needs at least one state, resp.\ one environment. This gives conservativity over both effects for State, Exceptions, Reader and Writer, each combined with Probability and with Nondeterminism, for Exceptions over State $+$ Probability, and for State over Exceptions $+$ Probability.
+
+Conservativity is not new. For sums, it is known for consistent equational theories~\cite[Proposition~4.14]{BT02}, for monads on sets~\cite[Corollary~VI.6]{AM14}, and in~\cite[Theorem~13.7]{Kammar14}. For tensors, it fails in general~\cite{GS11,Kammar14}, and~\cite[Lemma~13.8]{Kammar14} treats the tensor with global state and with an environment, for finitary theories on sets. The results above add the setting: infinite trees, $\bot$, least upper bounds and the order, and Writer for any monoid.
+
+\section{Examples}
+\label{sec:examples}
+
+This section illustrates the precongruences on four programs: two with State and Probability, one with State alone, and one that combines Exceptions, State and Probability in two orders. Each equivalence is proved by a derivation with the rules and the axioms, without denotations; by soundness (Theorem~\ref{th:soundness}), the related programs have the same denotation. The loops are the while-loops of Example~\ref{ex:while}, or least fixpoints given by Kleene's theorem; a loop is the $\lub$ of its finite approximations.
+
+\subsection{Flip While True}
+\label{sec:flip}
+
+This example is that of the introduction (Example~\ref{ex:hook}). It uses the effect signature $\mathit{ProbState}_{\N}$ and the precongruence of the tensor of State and Probability, which is complete by Theorems~\ref{th:prob} and~\ref{th:first}. The function $\mathit{flip\_while\_true}$ in Figure~\ref{fig:geom_impl} is the program on the left of Figure~\ref{fig:hook}, written with the operations of $\mathit{ProbState}_{\N}$ and a while-loop (Example~\ref{ex:while}). It returns each $n \in \N$ with probability $p^n \, (1-p)$.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}[t]{.5\textwidth}
+\centering
+$\begin{array}[t]{l}
+\mathit{flip\_while\_true} \ (p:[0,1]) :=\\
+\quad \sputeff \ 0;\\
+\quad \while \ (\mdo{x \leftarrow \flipeff \ p; \; \ret \ x})\\
+\quad \quad \{\{\\
+\quad \quad \quad \mdo{x \leftarrow \geteff;}\\
+\quad \quad \quad \sputeff \ (x+1)\\
+\quad \quad \}\};\\
+\quad \geteff.
+\end{array}$
+\caption{\label{fig:geom_impl} Geometric distribution: implementation\ldots}
+\end{minipage}%
+\begin{minipage}[t]{.45\textwidth}
+\centering
+$\begin{array}[t]{l}
+\mathit{geom} \ (p : [0,1]) \ (n:\N) :=\\
+\quad \mdo{x \leftarrow \flipeff \ p;}\\
+\quad \iif \ x \ \tthen\\
+\quad \quad \mdo{\mathit{dummy} \leftarrow \geteff;}\\
+\quad \quad \sputeff \ (\mathit{dummy} + 1);\\
+\quad \quad \mathit{geom} \ p \ (n + 1)\\
+\quad \eelse\\
+\quad \quad \ret \ n.
+\end{array}$
+\caption{\label{fig:geom_spec} \ldots and specification.}
+\end{minipage}
+\end{figure}
+
+The function $\mathit{geom}$ in Figure~\ref{fig:geom_spec} is the function on the right of Figure~\ref{fig:hook}, defined as a least fixpoint. The counter that it increments in its state does not influence its result, but helps in the proof.
+
+\begin{theorem}
+\label{th:flipwhiletrue}
+For all $p \in [0,1]$, $\mathit{flip\_while\_true} \ p \equiv (\sputeff \ 0; \; \mathit{geom} \ p \ 0)$.
+\end{theorem}
+
+The write $\sputeff \ 0$ is needed: from an initial state $s$, $\mathit{geom} \ p \ 0$ ends in the state $s + n$ when it returns $n$. The two sides are not equal as trees: the result of the implementation is its state, whereas the state plays no role in the result of the specification.
+
+The proof replaces $\mathit{geom}$ and the while-loop by the $\lub$s of their approximations with finite fuel $f \in \N$. By induction on $f$, the approximation of $\mathit{flip\_while\_true} \ p$ with fuel $f$ is equivalent to $\sputeff \ 0$ followed by the approximation of $\mathit{geom} \ p \ 0$ with fuel $f+1$; the offset is due to the initial $\sputeff \ 0$, which makes the approximation with fuel $0$ of $\mathit{flip\_while\_true} \ p$ different from $\bot$. The induction step uses the axioms of State and Probability and the commuting equations of the operations of State with $\flipeff \ p$. (Lub) and Lemma~\ref{lem:order} then give a derived rule that concludes: if each element of a directed set is equivalent to some element of another directed set, and conversely, then their $\lub$s are equivalent.
+
+\subsection{Von Neumann's Trick}
+\label{sec:vn}
+
+Von Neumann's trick simulates a fair coin with two flips of a coin: it flips the coin twice, returns the result of the first flip if the two results differ, and starts again otherwise. Let $\mathit{vN}$ be the least tree over $\mathit{ProbState}_S$, for any set $S$ of states, such that
+$$
+\mathit{vN} \;=\; \mdo{a \leftarrow \flipeff \ \tfrac12; \; \mdo{b \leftarrow \flipeff \ \tfrac12; \; \iif \ a \neq b \ \tthen \ \ret \ a \ \eelse \ \mathit{vN}}}.
+$$
+
+\begin{theorem}
+\label{th:vn}
+$\mathit{vN} \equiv \flipeff \ \tfrac12$.
+\end{theorem}
+
+Each approximation of $\mathit{vN}$ terminates with a probability smaller than $1$, whereas $\mathit{vN}$ terminates with probability $1$; hence, the derivation uses (Cont). It uses two derived facts: $x \pl r \bot \lesssim x \pl w \bot$ for $0 \le r \le w \le 1$, and the first identity of the proof of Lemma~\ref{lem:prob_eq}. Let $\Phi \ (y)$ be the right-hand side of the equation of $\mathit{vN}$, with $y$ in place of $\mathit{vN}$. For every tree $y$, $\Phi \ (y) \equiv y \pl {1/2} \flipeff \ \tfrac12$, by (SC), (B2) and the entropic law $(x \pl p y) \pl q (z \pl p t) \equiv (x \pl q z) \pl p (y \pl q t)$, which is derivable from (B1), (B2), (SC) and (SA). Hence, by induction on $j$, with (SC) and the first identity, $\Phi^j(\bot) \equiv \flipeff \ \tfrac12 \pl {1 - 2^{-j}} \bot$. Then $\Phi^j(\bot) \lesssim \flipeff \ \tfrac12$ by (Bot), (Bind) and (B2), and $\mathit{vN} \lesssim \flipeff \ \tfrac12$ by (Lub). Conversely, $\flipeff \ \tfrac12 \lesssim \mathit{vN}$ by (Cont): for $r < 1$, take $j$ with $r \le 1 - 2^{-j}$; then $\flipeff \ \tfrac12 \pl r \bot \lesssim \flipeff \ \tfrac12 \pl {1 - 2^{-j}} \bot \equiv \Phi^j(\bot) \lesssim \mathit{vN}$, the last step by Lemma~\ref{lem:order}.
+
+\subsection{Syracuse}
+\label{sec:syracuse}
+
+The Syracuse conjecture states that a certain sequence of natural numbers always reaches $1$. We do not solve it, but show that two programs computing the sequence in two ways are equivalent in the precongruence of State alone, which is complete (Section~\ref{sec:combinations}). By soundness, they either both terminate with the same result, or both diverge. This example is from~\cite{NR26}, where the equivalence is proved in the congruence of State.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}[t]{.45\textwidth}
+\centering
+$\begin{array}[t]{l}
+\mathit{syracuse\_single} \ (n:\N) :=\\
+\quad \sputeff \ n;\\
+\quad \while \ (\mdo{x \leftarrow \geteff;}\\
+\quad \phantom{\while \ (} \ret \ (x \neq 1))\\
+\quad \quad \{\{\\
+\quad \quad \quad \mdo{x \leftarrow \geteff;}\\
+\quad \quad \quad \iif \ \even \ x \ \tthen\\
+\quad \quad \quad \quad \sputeff \ (x \ \mathit{div} \ 2)\\
+\quad \quad \quad \eelse\\
+\quad \quad \quad \quad \sputeff \ (3\,x + 1)\\
+\quad \quad \}\};\\
+\quad \geteff.
+\end{array}$
+\caption{\label{fig:syracuse} Single-loop \textit{Syracuse} function.}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{.5\textwidth}
+\centering
+$\begin{array}[t]{l}
+\mathit{syracuse\_double} \ (n:\N) :=\\
+\quad \sputeff \ n;\\
+\quad \while \ (\mdo{x \leftarrow \geteff;}\\
+\quad \phantom{\while \ (} \ret \ (x \neq 1))\\
+\quad \quad \{\{\\
+\quad \quad \quad \mdo{x \leftarrow \geteff;}\\
+\quad \quad \quad \iif \ \even \ x \ \tthen\\
+\quad \quad \quad \quad \while \ (\mdo{y \leftarrow \geteff;}\\
+\quad \quad \quad \quad \phantom{\while \ (} \ret \ (\even \ y))\\
+\quad \quad \quad \quad \quad \{\{\\
+\quad \quad \quad \quad \quad \quad \mdo{x \leftarrow \geteff;}\\
+\quad \quad \quad \quad \quad \quad \sputeff \ (x \ \mathit{div} \ 2)\\
+\quad \quad \quad \quad \quad \}\}\\
+\quad \quad \quad \eelse \ \sputeff \ (3\,x + 1)\\
+\quad \quad \}\};\\
+\quad \geteff.
+\end{array}$
+\caption{\label{fig:syracuse2} Double-loop \textit{Syracuse} function.}
+\end{minipage}
+\end{figure}
+
+The two programs are shown in Figures~\ref{fig:syracuse} and~\ref{fig:syracuse2}. Their state is the current value of the sequence, which starts at $n$. The program $\mathit{syracuse\_double}$ is an optimized version of $\mathit{syracuse\_single}$: while the current value is even, its inner loop divides it by $2$. In our Rocq development, natural numbers are binary, and this inner loop removes the zeroes at the end of the number. Both programs end with $\geteff$, hence they return $1$ if they terminate. For $n = 0$ they do not terminate: the loop of $\mathit{syracuse\_single}$ has a condition that remains true, and the inner loop of $\mathit{syracuse\_double}$ does not terminate. For the other values of $n$, termination is unknown.
+
+\begin{theorem}
+\label{th:syracuse}
+For all $n \in \N$, $\mathit{syracuse\_single} \ n \equiv \mathit{syracuse\_double} \ n$ in the precongruence of State.
+\end{theorem}
+
+We outline the proof. For $x > 0$, let $\mathit{nb\_zeroes} \ x$ be the largest $e$ such that $2^e$ divides $x$. For $x > 0$, the inner loop of $\mathit{syracuse\_double}$ terminates after $\mathit{nb\_zeroes} \ x$ iterations, in the state $x / 2^{\mathit{nb\_zeroes} \ x}$; for $x = 0$, it equals $\bot$. Hence, for $n = 0$, both programs equal $\bot$. For $n \neq 0$, Kleene's theorem replaces each loop by the $\lub$ of its approximations with finite fuel. One iteration of the outer loop of $\mathit{syracuse\_double}$ results in the same state as one iteration of the loop of $\mathit{syracuse\_single}$, if the current value is odd, and as $\mathit{nb\_zeroes} \ x$ iterations, if the current value $x$ is even. Adding up these numbers gives, for each $k \in \N$, a number of iterations of $\mathit{syracuse\_single} \ n$ that results in the same state as $k$ iterations of the outer loop of $\mathit{syracuse\_double} \ n$. The two corresponding approximations are proved equivalent by induction on $k$, with the axioms of State and (Bind); the derived rule for $\lub$s of Section~\ref{sec:flip} concludes.
+
+The choice of the numbers of iterations is specific to this problem. The rest of the proof uses (Bind), (Lub), and the continuity of $\bind$ in both arguments.
+
+\subsection{One Program in Two Orders}
+\label{sec:twoorders}
+
+Let $S = \N$, let $\mathit{Stop}$ be the only exception, and let $p \in [0,1]$. Let $\mathit{loop}_p$ be the least tree such that
+$$
+\begin{array}{l}
+\mathit{loop}_p \;=\; \mdo{b \leftarrow \flipeff \ p; \; \iif \ b \ \tthen \ (\mdo{n \leftarrow \geteff; \; \sputeff \ (n+1); \; \mathit{loop}_p})}\\
+\phantom{\mathit{loop}_p \;=\; \mdo{b \leftarrow \flipeff \ p; \;}} \eelse \ \mathbf{raise} \ \mathit{Stop},
+\end{array}
+$$
+and let $\mathit{count}_p = (\sputeff \ 0; \; \mathit{loop}_p)$. It counts heads until the first tails, then raises $\mathit{Stop}$. The same text gives a tree over the effect signature of Exceptions over State $+$ Probability, and a tree over that of State over Exceptions $+$ Probability. Both combinations are complete (Section~\ref{sec:combinations}).
+
+\begin{theorem}
+\label{th:count}
+\begin{enumerate}
+\item[(i)] In Exceptions over State $+$ Probability, for every $p \in [0,1]$, $\mathit{count}_p \equiv (\sputeff \ 0; \; \mathit{geom} \ p \ 0; \; \mathbf{raise} \ \mathit{Stop})$.
+\item[(ii)] In State over Exceptions $+$ Probability, for every $p < 1$, $\mathit{count}_p \equiv \mathbf{raise} \ \mathit{Stop}$.
+\end{enumerate}
+\end{theorem}
+
+In (i), the state when $\mathit{Stop}$ is raised is the count: $n$ with probability $p^n \, (1-p)$. In (ii), the commuting equation of $\sputeff \ s$ and $\mathbf{raise} \ e$ gives $\sputeff \ s; \; \mathbf{raise} \ e \equiv \mathbf{raise} \ e$, which erases the count.
+
+\begin{proof}
+Both proofs are derivations.
+
+(i) As trees, $\mathit{loop}_p$ is the while-loop of $\mathit{flip\_while\_true} \ p$ followed by $\mathbf{raise} \ \mathit{Stop}$, by induction on the approximations of the two loops. In State $+$ Probability, Theorem~\ref{th:flipwhiletrue} gives $\mathit{flip\_while\_true} \ p \equiv (\sputeff \ 0; \; \mathit{geom} \ p \ 0)$, and Example~\ref{ex:s3_instance} and (S4) give $(\geteff; \; \pure \ \ttt) \equiv \pure \ \ttt$. Lemma~\ref{lem:inj} carries the resulting equivalence to the combination, and (Bind) adds $\mathbf{raise} \ \mathit{Stop}$.
+
+(ii) The commuting equations of $\geteff$ and of $\sputeff \ s$ with $\mathbf{raise} \ \mathit{Stop}$ erase every $\geteff$ and $\sputeff$ before $\mathbf{raise} \ \mathit{Stop}$. With the commuting equation of $\sputeff \ s$ and $\flipeff \ q$, (S5), Example~\ref{ex:s3_instance} and (S4), for every $q \in [0,1]$:
+$$
+(\mdo{n \leftarrow \geteff; \; \sputeff \ (n+1); \; (\mathbf{raise} \ \mathit{Stop} \pl q \bot)}) \;\equiv\; \mathbf{raise} \ \mathit{Stop} \pl q \bot.
+$$
+Let $L_n$ be the $n$-th approximation of $\mathit{loop}_p$. By induction on $n$, with the axioms of Probability carried by the injections,
+$$
+L_n \lesssim \mathbf{raise} \ \mathit{Stop} \quad \text{and} \quad \mathbf{raise} \ \mathit{Stop} \pl {1 - p^n} \bot \lesssim L_n.
+$$
+(Lub) gives $\mathit{loop}_p \lesssim \mathbf{raise} \ \mathit{Stop}$. For the converse, let $r < 1$; since $p < 1$, there is $n$ with $r \le 1 - p^n$, so
+$$
+\mathbf{raise} \ \mathit{Stop} \pl r \bot \;\lesssim\; \mathbf{raise} \ \mathit{Stop} \pl {1 - p^n} \bot \;\lesssim\; L_n \;\lesssim\; \mathit{loop}_p,
+$$
+and (Cont) concludes. Finally, $\sputeff \ 0; \; \mathbf{raise} \ \mathit{Stop} \equiv \mathbf{raise} \ \mathit{Stop}$.
+\end{proof}
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Our Earlier Work}
+The FROM'26 paper~\cite{NR26} defines the interaction trees of Section~\ref{sec:itree}, as CPO-valued monads (Section~\ref{sec:monads}), for single effects. It gives their denotations, and a congruence generated by the equations of each effect, closed under sequencing and least upper bounds, and proved sound; completeness is not proved there. With respect to~\cite{NR26}, the following are new: the coproduct of interaction-tree monads and the combination of effects; the precongruence, generated by axioms that may have premises, and its soundness; the completeness theorem, its instances and its consequences; and the examples of Section~\ref{sec:examples} other than Syracuse, which is redone in the precongruence of State.
+
+A companion paper~\cite{NR27}, submitted, treats higher-order effects, whose operations may take or return trees. Its trees are the canonical solution of domain equations, with no completion, and form a monad on DCPOs that is free for strict continuous monad morphisms; the coproduct is derived from freeness. It has a congruence generated by equations, possibly conditional, proved sound, and program logics obtained from one definition of weakest preconditions. The present paper keeps the first-order effects and the trees of~\cite{NR26}, and does not use freeness. The precongruence, the completeness theorem for combinations of effects and its consequences are not in~\cite{NR27}.
+
+\paragraph{FreeSpec}
+FreeSpec~\cite{Letan20,Letan18} verifies effectful programs in Rocq modularly. Programs are built with a freer monad, and each effectful request is handled by an operational semantics that describes how the system state evolves. This works well for deterministic effects, where each request has one result and one successor state; nondeterministic or probabilistic effects would require more general transition systems, which the original framework does not support. Moreover, freer monads encode only finite computations. We specify effects by axioms and reason equationally; each effect is specified independently, and its axioms are carried to a combination by the coproduct injections.
+
+\paragraph{Interaction Trees}
+We keep a central virtue of interaction trees~\cite{itree19}: the separation between effect sequencing and effect interpretation. In~\cite{itree19}, the silent steps that make corecursive definitions acceptable to Rocq's productiveness checker induce a weak bisimulation, and proofs typically require coinductive reasoning up to weak bisimulation. For instance, to prove that two possibly non-terminating programs computing natural numbers are equivalent, one traverses the trees with a corecursive function into a coinductive counterpart of the naturals, and proves by coinduction that the results are bisimilar. The counterpart of that function in our approach is $\fold$, whose results are in a CPO; for natural numbers, the flat CPO, with plain equality. Our precongruence is compatible with sequencing and $\lub$s, sound, and complete for the combinations of Section~\ref{sec:instances}; it is used with Rocq's standard rewriting tactics. Its one-time verification is separated from its use in program verification, and, through coproducts, reasoning about each effect is separated from reasoning about their interplay. The price is a number of nontrivial continuity proofs in Rocq, done once and for all; moreover, completeness is not available for every combination (Section~\ref{sec:limits}).
+
+\paragraph{Monae}
+Like the Monae library~\cite{AGNS21,AN20,ANS19}, which follows the approach of Gibbons and Hinze~\cite{GH11}, we reason equationally about monadic programs. In Monae, effects are abstracted through interfaces (mixins and canonical structures) specified by equational laws; our interaction-tree monads replace these interfaces by a uniform representation of effectful components. They can be combined with standard monads: for example, a state monad transformer applied to a probabilistic interaction-tree monad represents a stateful program that interacts with a probabilistic component.
+
+\paragraph{Algebraic Effects}
+Monads were introduced by Moggi as a semantics of effectful computations~\cite{Moggi89,Moggi91a}, and brought to Haskell by Wadler~\cite{Wadler92}. Hyland, Plotkin and Power~\cite{HPP02,HPP06,PP01} formalized effects as enriched Lawvere theories, and showed that the sum combines independent effects, such as exceptions and I/O, and the tensor combines effects whose operations commute, such as state with other effects; monad transformers are derived from these combinations. We give a domain-theoretic formalization of these ideas in Rocq, with interaction trees, the sum and the tensor, a completeness theorem for combinations, and conservativity for trees with $\bot$, $\lub$s and an order. Conservativity is known for equational theories and for monads on sets; Section~\ref{sec:consequences} gives references.
+
+\paragraph{Probabilistic Choice}
+The axioms of Probability are those of barycentric algebras, with a continuity axiom taken from the definition of Kegelspitzen~\cite{KP17}. Keimel and Plotkin~\cite{KP17} characterize mixed powerdomains, which combine probabilistic and nondeterministic choice, as free algebras of inequational theories that include a distributivity axiom; this combination is outside the scope of our completeness theorem (Section~\ref{sec:limits}).
+
+\paragraph{Contextual Equivalence}
+Among the many works on program equivalence for effectful languages, contextual equivalence with recursion and generic effects is characterized by logical relations in~\cite{JSV10}; applicative bisimilarity for an untyped lambda calculus with algebraic effects is shown to be contained in contextual equivalence in~\cite{LGL17}; and a modal logic for a simply-typed language with algebraic effects induces a logical equivalence that is sound for contextual equivalence in~\cite{SV18}.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+We have presented domain-theoretic interaction trees in Rocq, for effectful and possibly non-terminating computations, with a precongruence generated by axioms. Effects are combined through coproducts: the axioms of each effect are carried to the combination by the injections, together with commuting equations for the tensor. The precongruence is sound for every denotation in which the axioms are sound. Our completeness theorem gives completeness for State, Exceptions, Reader and Writer combined with Probability, Nondeterminism, free effects, and combinations already proved complete. As consequences, the standard model is the most discriminating model of the axioms, and combining two effects is conservative.
+
+Future work includes the Smyth and Plotkin powerdomains for Nondeterminism; the combination of Probability and Nondeterminism, which requires axioms beyond the commuting equations; State with infinitely many locations, which our normal form does not cover; and tactics for effect-specific reasoning, built on Rocq's rewriting.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{bibliography}

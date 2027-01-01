@@ -102,6 +102,9 @@ applied again (`Iterate.v`).
 |---|---|
 | State + Probability | `state_prob_complete` (`StateProb.v`) |
 | State alone | `state_alone_complete` (`StateAlone.v`) |
+| Exceptions, Reader, Writer alone | `exc_alone_complete`, `reader_alone_complete`, `writer_alone_complete` (`Alone.v`) |
+| Each first effect alone, with its own precongruence | `state_single_complete`, `exc_single_complete`, `reader_single_complete`, `writer_single_complete` (`Alone.v`) |
+| Every other pair of Table 1 of the paper | `<first>_<second>_complete` (`Table.v`) |
 | Exceptions over (State + Probability) | `exc_state_prob_complete` (`ExcStateProb.v`) |
 | Exceptions + Probability | `exc_prob_complete` (`StateExcProb.v`) |
 | State over (Exceptions + Probability) | `state_exc_prob_complete` (`StateExcProb.v`) |
@@ -119,6 +122,24 @@ without reasoning in the model.
 - `count2_correct` (`Count2.v`): the same program, in State over
   (Exceptions + Probability). For `p < 1`, it is equivalent to
   `raise Stop`.
+- `syracuse_equiv` (`Syracuse.v`): the two Syracuse programs are
+  equivalent in the precongruence of State alone.
+- `s3_instance`, `put_flip` (`ShortExamples.v`): one instance of an axiom
+  of State, and one commuting equation of State and Probability.
+
+### Examples, proved by completeness
+
+These examples compute denotations and conclude by completeness
+(`ShortExamples.v`):
+
+- `loopN_equiv`: in Nondeterminism, the least tree `l` with
+  `l = ret x or l` is equivalent to `ret x`.
+- `reader_example`: in Reader alone, a second `ask` returns the
+  environment read by the first.
+- `loopW_equiv`: in Writer alone, the least tree `l` with
+  `l = tell 1; l` is equivalent to `bot`.
+- `state_discr`: two trees of State ordered in the state monad over the
+  trees with no operations are ordered in every state monad.
 
 ### Consequences of completeness
 
@@ -201,9 +222,74 @@ without reasoning in the model.
 | `StateExcProb.v` | Exceptions + Probability; State over (Exceptions + Probability) |
 | `StateProbPrec.v`, `StateProbDerived.v`, `StateProbReport.v`, `StateProbTests.v`, `StateProbLoops.v` | The tests of the report (`T1`, `T2`, `T3`), by derivations in the general precongruence |
 | `Count.v`, `Count2.v` | One program in two orders of the effects |
+| `Syracuse.v` | The two Syracuse programs are equivalent in the precongruence of State alone (`syracuse_equiv`) |
+| `Basics.v` | The order on trees as a greatest relation (`fle_coind`, `fle_cases`); the option monad as the trees with no operations |
+| `Alone.v` | Exceptions, Reader and Writer alone; each first effect alone, with its own precongruence |
+| `Table.v` | Each first effect combined with each second effect |
+| `ShortExamples.v` | Short examples: an instance of an axiom, a commuting equation, Nondeterminism, Reader, Writer, the most discriminating model of State |
 
 `general/` does not depend on `state_prob/`: it compiles with
 `state_prob/` removed.
+
+## Correspondence with the JLAMP paper
+
+The numbers are those of `paper/jlamp.tex` as of 1 January 2027.
+
+| Paper | Rocq |
+|---|---|
+| Example 1 (*Flip while true*) | `T2` (`general/StateProbTests.v`) |
+| Definition 1 (finite labelled partial containers, definition order) | `lcont`, `is_LFPC`, `le_lcont` (`domain/Container.v`) |
+| Completion, Kleene's and Knaster-Tarski's theorems | `domain/Completion.v`, `Kleene` (`domain/Kleene.v`), `gfp_is_fixpoint`, `pred_coind` (`domain/Coind.v`) |
+| Labelled partial containers | `LPC`, `cle`, `bisim` (`domain/Container.v`) |
+| Definition 2 (CPO-valued monad) | `MONAD` (`monad/Monad.v`) |
+| Example 2 (while-loops) | `while`, `while_fixpoint` (`monad/Iter.v`) |
+| Example 3 (option, continuation and probability monads) | `option_monad`, `option_flat` (`general/Basics.v`); `cont_monad` (`prob/Continuation.v`); `prob_monad`, `flip` (`prob/Prob.v`) |
+| Example 4 (four transformers) | `stateT_monad`, `stateT_lift_mmor`, `get`, `put` (`state/StateT.v`); `exceptT_monad`, `raise` (`general/ExceptT.v`); `readerT_monad`, `ask` (`general/ReaderT.v`); `writerT_monad`, `tell` (`general/WriterT.v`) |
+| Example 5 (powerset monad) | `pset_monad` (`general/Powerset.v`) |
+| Definitions 3 and 4 (interaction trees) | `finite_itree`, `itree` (`itree/Itree.v`) |
+| Lemma 1 (order on trees) | `fle_coind`, `fle_cases` (`general/Basics.v`) |
+| Lemma 2 (coinduction principle) | `fbisim_coind`, `fbisim_iff_eq` (`itree/Itree.v`) |
+| Examples 6 and 7 (effect signatures) | `prob_effect`, `stateT_effect`, `exc_effect`, `reader_effect`, `writer_effect`, `nondet_effect`, `no_effect` |
+| Definition 5 (trigger) | `trigger` (`itree/Monad.v`) |
+| Bind and fold | `itree/Bind.v`, `itree/Fold.v` |
+| Example 8 (denotations) | `denote_prob_mmor`, `denote_stateT_mmor`, `denote_exc_mmor`, `denote_reader_mmor`, `denote_writer_mmor`, `den_nondet` |
+| Definition 6 (CPO-valued monad morphism) | `MONAD_MORPHISM` (`monad/Monad.v`) |
+| Definition 7 (coproduct) and the coproduct of interaction trees | `itree_from_coproduct_mmor`, `itree_in_left_law`, `itree_in_right_law`, `itree_from_coproduct_unique` (`itree/Coprod.v`) |
+| Lemma 3 (denotations are morphisms) | `denote_monad_mmor` (`itree/Denote.v`) |
+| Definitions 8 and 9 (axiom, equation, instance) | `axiom`, `equation`, `instance`, `instances` (`general/Setting.v`) |
+| Example 9 (axioms of State) | `AxS` (`general/State.v`) |
+| Example 10 (axioms of Probability) | `AxP` (`general/ProbAxioms.v`) |
+| Definition 10 (precongruence) | `gprec` (`general/Setting.v`) |
+| Example 11 | `s3_instance` (`general/ShortExamples.v`) |
+| Definition 11 (precongruence of a combination) | `comb_inst`, `prec`, `commuting` (`general/Setting.v`) |
+| Example 12 | `put_flip` (`general/ShortExamples.v`) |
+| Lemma 4 | `lemma1` (`general/Lemma1.v`), `lemma1_left` (`general/Consequences.v`) |
+| Definition 12 (sound axiom, sound instance) | `axiom_sound`, `inst_sound` (`general/Soundness.v`) |
+| Theorem 1 (soundness) | `gprec_sound`, `instances_sound`, `instances_sound_inj` (`general/Soundness.v`) |
+| Example 13 | `AxS_sound` (`general/State.v`) |
+| Definition 13 (normal form) | `normal_form`, `nf_N` (`general/Setting.v`) |
+| Theorem 2 (completeness) | `main_theorem` (`general/MainTheorem.v`) |
+| Completeness of one effect alone | `alone_complete` (`general/Conservative.v`) |
+| Definition 14 (depth, truncation) | `depth_le`, `trunc` (`general/Trunc.v`) |
+| Lemma 5 | `le_prec` (`general/Rules.v`) |
+| Lemmas 6 and 7 | `lemma4`, `lemma5` (`general/ProbSimple.v`) |
+| Theorem 3 (Probability) | `AxP_sound`, `probability_complete` (`general/ProbComplete.v`) |
+| Theorem 4 (Nondeterminism) | `nondet_sound`, `nondet_A` (`general/Nondet.v`) |
+| Example 14 | `loopN_equiv` (`general/ShortExamples.v`) |
+| Free effects, the effect without operations | `free_A`, `free_sound` (`general/Free.v`); `no_effect_A` (`general/StateAlone.v`) |
+| Theorem 5 (first effects) | `state_complete`, `exc_complete`, `reader_complete`, `writer_complete` |
+| Example 15 | `reader_example` (`general/ShortExamples.v`) |
+| Example 16 | `loopW_equiv` (`general/ShortExamples.v`) |
+| Section 8.4 and Table 1 | `general/Alone.v`, `general/Table.v`, `state_prob_complete`, `exc_prob_complete`, `exc_state_prob_complete`, `state_exc_prob_complete`; a complete combination as one effect: `comb_A`, `comb_axioms_sound` (`general/Iterate.v`) |
+| Definition 15 (sound, complete, reflecting the order) | `complete` (`general/Consequences.v`) |
+| Lemma 8 (uniqueness) | `mmor_trigger_unique` (`general/Soundness.v`) |
+| Theorem 6 (consequences of completeness) | `most_discriminating`, `sound_transfer`, `complete_transfer`, `conservative1`, `conservative2` (`general/Consequences.v`) |
+| Example 17 | `state_discr` (`general/ShortExamples.v`) |
+| Conservativity | `conservative2_lift`, `conservative1_transfer` (`general/Conservative.v`); `general/ConsState.v`, `ConsExc.v`, `ConsReader.v`, `ConsWriter.v`, `Separates.v`, `ConsInstances.v` |
+| Theorem 7 | `T2` (`general/StateProbTests.v`) |
+| Theorem 8 (von Neumann's trick) | `T1` (`general/StateProbLoops.v`) |
+| Theorem 9 (Syracuse) | `syracuse_equiv` (`general/Syracuse.v`) |
+| Theorem 10 (one program in two orders) | `count_correct` (`general/Count.v`), `count2_correct` (`general/Count2.v`) |
 
 ## Building
 
