@@ -87,7 +87,7 @@ Definition writerT_map_mmor : MONAD_MORPHISM (writerT_monad MA W) (writerT_monad
   mmor_bind := writerT_map_bind
 |}.
 
-(* by freeness: the denotation in the image monad is the image of the denotation *)
+(* by uniqueness: the denotation in the image monad is the image of the denotation *)
 Lemma denote_writer_map (X : Type) (u : itree (writer_effect W) X) :
 denote_writer_mmor W MB X u = writerT_map (denote_writer_mmor W MA X u).
 Proof.

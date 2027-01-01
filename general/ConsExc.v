@@ -86,7 +86,7 @@ MONAD_MORPHISM (exceptT_monad MA Exc) (exceptT_monad MB Exc) := {|
   mmor_bind := exceptT_map_bind
 |}.
 
-(* by freeness: the denotation in the image monad is the image of the denotation *)
+(* by uniqueness: the denotation in the image monad is the image of the denotation *)
 Lemma denote_exc_map (X : Type) (u : itree (exc_effect Exc) X) :
 denote_exc_mmor Exc MB X u = exceptT_map (denote_exc_mmor Exc MA X u).
 Proof.

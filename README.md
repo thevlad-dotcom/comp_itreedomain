@@ -21,7 +21,7 @@ It contains two parallel proofs:
   effects, its instances, and examples.
 
 The note `note/general.pdf` states the general theorem, outlines its
-proof, and states freeness and its consequences.
+proof, and states consequences of completeness.
 
 ## The general theorem
 
@@ -120,9 +120,8 @@ without reasoning in the model.
   (Exceptions + Probability). For `p < 1`, it is equivalent to
   `raise Stop`.
 
-### Freeness and its consequences
+### Consequences of completeness
 
-- The trees over a signature form the free CPO-valued monad on it (`Freeness.v`).
 - Soundness holds for every model of the axioms, and the standard models are
   the most discriminating ones (`Consequences.v`, `Discriminating.v`).
 - Combining is conservative: two trees of one effect are related in a
@@ -152,7 +151,7 @@ without reasoning in the model.
 | `examples/` | `Examples` | Examples: `FlipWhileTrue.v`, `FlipIncrWhileTrue.v`, `Syracuse.v` |
 | `state_prob/` | `StateProb` | The direct completeness proof for State + Probability |
 | `general/` | `General` | The general theorem, its instances, combinations and examples |
-| `note/` | | The note on the general theorem, freeness and its consequences (`general.tex`, `general.pdf`); notes on freeness, soundness and completeness for the JLAMP paper (`freeness-and-completeness.md`) |
+| `note/` | | The note on the general theorem and consequences of completeness (`general.tex`, `general.pdf`); the decision to leave freeness out of the JLAMP paper (`jlamp-without-freeness.md`) |
 | `paper/` | | LaTeX sources of the report: `ecoop26.tex`, its revision `ecoop26_rev.tex`, `diff.tex`, and `changes.tex` (summary of changes); `long.tex`, the long version of the FROM 2026 paper, basis of the JLAMP paper |
 
 ### `state_prob/`
@@ -178,7 +177,6 @@ without reasoning in the model.
 | `Setting.v` | Axioms, instances, the precongruence, the hypotheses (S), (A), (B), (C), completeness |
 | `Lemma1.v` | Lemma 1: mapping a precongruence through an injection |
 | `MainTheorem.v` | The general theorem (`main_theorem`) |
-| `Freeness.v` | The trees over a signature form the free CPO-valued monad on it (`freeness`) |
 | `Consequences.v` | Soundness for every model, the most discriminating model, transfer of completeness, conservativity of combinations |
 | `Discriminating.v` | The standard models are the most discriminating ones, for each completeness theorem |
 | `Conservative.v` | Tools for conservativity: lifts, the effect with no operations, separation of returns |

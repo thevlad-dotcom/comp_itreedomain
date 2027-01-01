@@ -90,7 +90,7 @@ intros Hr X a b H r.
 apply Hr, (H r).
 Qed.
 
-(* by freeness: the denotation in the image monad is the image of the denotation *)
+(* by uniqueness: the denotation in the image monad is the image of the denotation *)
 Lemma denote_reader_map (X : Type) (u : itree (reader_effect R) X) :
 denote_reader_mmor R MB X u = readerT_map (denote_reader_mmor R MA X u).
 Proof.

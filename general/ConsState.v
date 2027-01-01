@@ -99,7 +99,7 @@ intros Hr X a b H s.
 apply Hr, (H s).
 Qed.
 
-(* by freeness: the denotation in the image monad is the image of the denotation *)
+(* by uniqueness: the denotation in the image monad is the image of the denotation *)
 Lemma denote_stateT_map (X : Type) (u : itree (stateT_effect S) X) :
 denote_stateT MB u = stateT_map (denote_stateT MA u).
 Proof.

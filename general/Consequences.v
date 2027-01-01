@@ -1,5 +1,6 @@
 From Stdlib Require Import FunctionalExtensionality.
-From General Require Export Freeness Lemma1.
+From Itree Require Export Denote.
+From General Require Export Soundness Lemma1.
 
 Local Close Scope nat_scope.
 
@@ -8,28 +9,16 @@ Definition complete [G : Type -> Type] [M : MONAD] (Inst : forall X, clause G X 
   (theta : MONAD_MORPHISM (itree_monad G) M) : Prop :=
 forall X (m m' : itree G X), ord (theta X m) (theta X m') -> gprec Inst m m'.
 
-(* G1: every interpretation is the denotation of its generic effects *)
-Lemma mmor_is_gen [G : Type -> Type] [M : MONAD]
+(* G1: soundness for every interpretation for which the axioms are sound *)
+Theorem interp_sound [G : Type -> Type] [M : MONAD] (Ax : axiom G -> Prop)
   (theta : MONAD_MORPHISM (itree_monad G) M) :
-theta = @gen_mmor G M (fun Y (o : G Y) => theta Y (trigger o)).
-Proof.
-apply mmor_eq.
-apply mmor_trigger_unique.
-intros Y o.
-symmetry.
-apply (@gen_mmor_trigger G M (fun Y (o : G Y) => theta Y (trigger o))).
-Qed.
-
-(* G1: soundness for the denotation of every family of generic effects satisfying the axioms *)
-Theorem gen_sound [G : Type -> Type] [M : MONAD] (Ax : axiom G -> Prop)
-  (g : forall Y, G Y -> M Y) :
-(forall a, Ax a -> axiom_sound (@gen_mmor G M g) a) ->
+(forall a, Ax a -> axiom_sound theta a) ->
 forall X (m m' : itree G X), gprec (instances (fun Y m => m) Ax) m m' ->
-ord (@gen_mmor G M g X m) (@gen_mmor G M g X m').
+ord (theta X m) (theta X m').
 Proof.
 intros HAx X m m'.
-apply (gprec_sound (@gen_mmor G M g)).
-exact (instances_sound (@gen_mmor G M g) Ax HAx).
+apply (gprec_sound theta).
+exact (instances_sound theta Ax HAx).
 Qed.
 
 (* G2: a model for which the precongruence is complete is the most discriminating model *)

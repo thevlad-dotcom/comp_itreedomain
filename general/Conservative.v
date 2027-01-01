@@ -38,9 +38,15 @@ apply (@complete_ext _ _ _ (mmor_comp lift den2)).
 - exact (complete_transfer den2 lift Hr _ HA).
 Qed.
 
-(* the unique interpretation of the trees of the effect with no operations *)
+(* the handler of the effect with no operations *)
+Definition no_handler (M : MONAD) (X Y : Type) (o : no_effect Y) (k : Y -> M X) : M X :=
+match o with end.
+
+(* the interpretation of the trees of the effect with no operations *)
 Definition phi0 (M : MONAD) : MONAD_MORPHISM (itree_monad no_effect) M :=
-@gen_mmor no_effect M (fun Y (o : no_effect Y) => match o with end).
+denote_monad_mmor no_effect M (no_handler M)
+  (fun X Y Z (fz : no_effect Z) m f => match fz with end)
+  (fun X Y (fy : no_effect Y) => match fy with end).
 
 (* a tree with no operations is either bot or a return *)
 Lemma no_effect_cases (X : Type) (t : itree no_effect X) : t = fbot \/ exists x, t = fret x.
