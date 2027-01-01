@@ -116,6 +116,7 @@ without reasoning in the model.
 
 - `T1`, `T2`, `T3`: the tests of the report, for State + Probability
   (`StateProbLoops.v`, `StateProbTests.v`).
+- `vN_prob` (`ProbLoops.v`): von Neumann's trick, in Probability alone.
 - `count_correct` (`Count.v`): a program that counts heads until the
   first tails. In Exceptions over (State + Probability), it is
   equivalent to `put 0; geom p 0; raise Stop`.
@@ -208,7 +209,8 @@ These examples compute denotations and conclude by completeness
 | `Rules.v` | Derived rules; the order on trees is included in the precongruence (`le_prec`) |
 | `Soundness.v` | Soundness of a precongruence from soundness of its axioms |
 | `Lib.v` | Lemmas on the reals |
-| `ProbAxioms.v`, `ProbDerived.v`, `ProbSimple.v`, `ProbComplete.v` | Probability alone: axioms, derived properties, completeness |
+| `Setoid.v` | The precongruence as a preorder and its equivalence as an equivalence, compatible with bind, for setoid rewriting |
+| `ProbAxioms.v`, `ProbDerived.v`, `ProbSimple.v`, `ProbComplete.v`, `ProbLoops.v` | Probability alone: axioms, derived properties, completeness; von Neumann's trick |
 | `State.v` | State over any E2 |
 | `ExceptT.v`, `Exceptions.v` | The exception transformer; Exceptions over any E2 |
 | `ReaderT.v`, `Reader.v` | The reader transformer; Reader over any E2 |
@@ -227,6 +229,7 @@ These examples compute denotations and conclude by completeness
 | `Alone.v` | Exceptions, Reader and Writer alone; each first effect alone, with its own precongruence |
 | `Table.v` | Each first effect combined with each second effect |
 | `ShortExamples.v` | Short examples: an instance of an axiom, a commuting equation, Nondeterminism, Reader, Writer, the most discriminating model of State |
+| `MoreExamples.v` | The uniqueness of the denotation of State; von Neumann's trick in every combination whose second effect is Probability |
 
 `general/` does not depend on `state_prob/`: it compiles with
 `state_prob/` removed.
@@ -257,40 +260,41 @@ The numbers are those of `paper/jlamp.tex` after its review of 1 January 2027.
 | Definition 10 (CPO-valued monad morphism) | `MONAD_MORPHISM` (`monad/Monad.v`) |
 | Definition 11 (coproduct) and the coproduct of interaction trees | `itree_from_coproduct_mmor`, `itree_in_left_law`, `itree_in_right_law`, `itree_from_coproduct_unique` (`itree/Coprod.v`) |
 | Lemma 3 (denotations are morphisms) | `denote_monad_mmor` (`itree/Denote.v`) |
+| Lemma 4 (uniqueness) | `mmor_trigger_unique` (`general/Soundness.v`) |
+| Example 8 | `state_den_unique` (`general/MoreExamples.v`) |
 | Definitions 12 and 13 (axiom, equation, effect, substitution, instance) | `axiom`, `equation`, `instance`, `instances` (`general/Setting.v`) |
-| Example 8 (axioms of State) | `AxS` (`general/State.v`) |
-| Example 9 (axioms of Probability) | `AxP` (`general/ProbAxioms.v`) |
+| Example 9 (axioms of State) | `AxS` (`general/State.v`) |
+| Example 10 (axioms of Probability) | `AxP` (`general/ProbAxioms.v`) |
 | Definition 14 (precongruence) | `gprec` (`general/Setting.v`) |
-| Example 10 | `s3_instance` (`general/ShortExamples.v`) |
+| Example 11 | `s3_instance` (`general/ShortExamples.v`) |
 | Definition 15 (combination, sum, tensor) | `comb_inst`, `prec`, `commuting` (`general/Setting.v`) |
-| Example 11 | `put_flip` (`general/ShortExamples.v`) |
-| Lemma 4 | `lemma1` (`general/Lemma1.v`), `lemma1_left` (`general/Consequences.v`) |
+| Example 12 | `put_flip` (`general/ShortExamples.v`) |
+| Lemma 5 | `lemma1` (`general/Lemma1.v`), `lemma1_left` (`general/Consequences.v`) |
 | Definition 16 (sound precongruence, axiom, instance) | `axiom_sound`, `inst_sound` (`general/Soundness.v`) |
 | Theorem 1 (soundness) | `gprec_sound`, `instances_sound`, `instances_sound_inj` (`general/Soundness.v`) |
-| Example 12 | `AxS_sound` (`general/State.v`) |
+| Example 13 | `AxS_sound` (`general/State.v`) |
 | Definition 17 (complete precongruence) | `complete` (`general/Consequences.v`) |
 | Definition 18 (normal form) | `normal_form`, `nf_N` (`general/Setting.v`) |
 | Theorem 2 (completeness) | `main_theorem` (`general/MainTheorem.v`) |
 | Completeness of one effect alone | `alone_complete` (`general/Conservative.v`) |
 | Definition 19 (depth, truncation) | `depth_le`, `trunc` (`general/Trunc.v`) |
-| Lemma 5 | `le_prec` (`general/Rules.v`) |
+| Lemma 6 | `le_prec` (`general/Rules.v`) |
 | Definition 20 (probability of a result, simple tree, weight) | `P`, `simple`, `emb`, `weight` (`general/ProbSimple.v`) |
-| Lemmas 6 and 7 | `lemma4`, `lemma5` (`general/ProbSimple.v`) |
+| Lemmas 7 and 8 | `lemma4`, `lemma5` (`general/ProbSimple.v`) |
 | Theorem 3 (Probability) | `AxP_sound`, `probability_complete` (`general/ProbComplete.v`) |
 | Theorem 4 (Nondeterminism) | `nondet_sound`, `nondet_A` (`general/Nondet.v`) |
-| Example 13 | `loopN_equiv` (`general/ShortExamples.v`) |
+| Example 14 | `loopN_equiv` (`general/ShortExamples.v`) |
 | Free effects, the effect without operations | `free_A`, `free_sound` (`general/Free.v`); `no_effect_A` (`general/StateAlone.v`) |
 | Theorem 5 (first effects) | `state_complete`, `exc_complete`, `reader_complete`, `writer_complete` |
-| Example 14 | `reader_example` (`general/ShortExamples.v`) |
-| Example 15 | `loopW_equiv` (`general/ShortExamples.v`) |
+| Example 15 | `reader_example` (`general/ShortExamples.v`) |
+| Example 16 | `loopW_equiv` (`general/ShortExamples.v`) |
 | Section 8.4 and Table 1 | `general/Alone.v`, `general/Table.v`, `state_prob_complete`, `exc_prob_complete`, `exc_state_prob_complete`, `state_exc_prob_complete`; a complete combination as one effect: `comb_A`, `comb_axioms_sound` (`general/Iterate.v`) |
 | Definition 21 (reflecting the order, separating returns, conservative combination) | `separates` (`general/Conservative.v`); hypothesis `phi_reflects` (`general/Consequences.v`) |
-| Lemma 8 (uniqueness) | `mmor_trigger_unique` (`general/Soundness.v`) |
 | Theorem 6 (consequences of completeness) | `most_discriminating`, `sound_transfer`, `complete_transfer`, `conservative1`, `conservative2` (`general/Consequences.v`) |
-| Example 16 | `state_discr` (`general/ShortExamples.v`) |
+| Example 17 | `state_discr` (`general/ShortExamples.v`) |
 | Conservativity | `conservative2_lift`, `conservative1_transfer` (`general/Conservative.v`); `general/ConsState.v`, `ConsExc.v`, `ConsReader.v`, `ConsWriter.v`, `Separates.v`, `ConsInstances.v` |
 | Theorem 7 | `T2` (`general/StateProbTests.v`) |
-| Theorem 8 (von Neumann's trick) | `T1` (`general/StateProbLoops.v`) |
+| Theorem 8 (von Neumann's trick) | `vN_prob` (`general/ProbLoops.v`); in every combination whose second effect is Probability: `vN_comb` (`general/MoreExamples.v`); in State ⊗ Probability: `T1` (`general/StateProbLoops.v`) |
 | Theorem 9 (Syracuse) | `syracuse_equiv` (`general/Syracuse.v`) |
 | Theorem 10 (one program in two orders) | `count_correct` (`general/Count.v`), `count2_correct` (`general/Count2.v`) |
 
