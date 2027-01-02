@@ -229,7 +229,7 @@ These examples compute denotations and conclude by completeness
 | `Alone.v` | Exceptions, Reader and Writer alone; each first effect alone, with its own precongruence |
 | `Table.v` | Each first effect combined with each second effect |
 | `ShortExamples.v` | Short examples: an instance of an axiom, a commuting equation, Nondeterminism, Reader, Writer, the most discriminating model of State |
-| `MoreExamples.v` | The uniqueness of the denotation of State; von Neumann's trick in every combination whose second effect is Probability |
+| `MoreExamples.v` | Freeness; the uniqueness of the denotation of State; von Neumann's trick in every combination whose second effect is Probability |
 
 `general/` does not depend on `state_prob/`: it compiles with
 `state_prob/` removed.
@@ -260,7 +260,7 @@ The numbers are those of `paper/jlamp.tex` after its review of 1 January 2027.
 | Definition 10 (CPO-valued monad morphism) | `MONAD_MORPHISM` (`monad/Monad.v`) |
 | Definition 11 (coproduct) and the coproduct of interaction trees | `itree_from_coproduct_mmor`, `itree_in_left_law`, `itree_in_right_law`, `itree_from_coproduct_unique` (`itree/Coprod.v`) |
 | Lemma 3 (denotations are morphisms) | `denote_monad_mmor` (`itree/Denote.v`) |
-| Lemma 4 (uniqueness) | `mmor_trigger_unique` (`general/Soundness.v`) |
+| Lemma 4 (freeness) | `freeness` (`general/MoreExamples.v`); uniqueness: `mmor_trigger_unique` (`general/Soundness.v`) |
 | Example 8 | `state_den_unique` (`general/MoreExamples.v`) |
 | Definitions 12 and 13 (axiom, equation, effect, substitution, instance) | `axiom`, `equation`, `instance`, `instances` (`general/Setting.v`) |
 | Example 9 (axioms of State) | `AxS` (`general/State.v`) |
